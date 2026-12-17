@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#ffffff" name="theme-color"/>
-<meta name="saman-build" content="v279"/>
+<meta name="saman-build" content="v280"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; connect-src 'self' https://eiobajtihwxdlfxufmbg.supabase.co wss://eiobajtihwxdlfxufmbg.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
@@ -530,7 +530,7 @@ textarea{min-height:64px}
 #pageWarehouse .warehouseBatchTools>button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:34px!important;height:auto!important;margin:0!important;padding:5px 3px!important;border-radius:8px!important;font-family:inherit!important;font-size:clamp(9px,2.45vw,11px)!important;font-weight:600!important;line-height:1.3!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;box-sizing:border-box!important}
 @media(max-width:360px){#pageWarehouse .warehouseSection>.listTabs>button{font-size:11px!important;padding:5px 3px!important}#pageWarehouse .warehouseBatchTools{gap:4px!important;padding:4px!important}#pageWarehouse .warehouseBatchTools>button{font-size:9px!important;padding:4px 2px!important;min-height:34px!important}}
 </style>
-<meta name="saman-build" content="v279">
+<meta name="saman-build" content="v280">
 
 <style id="v213-fund-transfer-split">
 .fundActOverlay,.fundPickerOverlay{position:fixed;inset:0;z-index:100520;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(15,28,45,.48);backdrop-filter:blur(2px)}
@@ -6362,6 +6362,436 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
 
 })();
 
+
+/* ===================== v280 — منوی شناور شیشه‌ای + شخصی‌سازی «نمایش منو» ===================== */
+(function(){
+if(window.__v280Menu) return; window.__v280Menu=1;
+var q1=function(s,r){return (r||document).querySelector(s)};
+var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var MAIN_SLOTS=3;
+var K_MENU='bazargani_menu_style_v1',K_ICON='bazargani_nav_icon_v1',K_MAIN='bazargani_menu_main_v1',K_CNT='bazargani_menu_counters_v1';
+
+/* ---------------- آیکون‌ها: سه سبک برای هشت بخش ---------------- */
+var ICONS={
+ home:{line:'<path d="M4.2 10.7 12 4.3l7.8 6.4"/><path d="M6.3 10.4v9.4h11.4v-9.4"/><path d="M10.1 19.8v-4.5h3.8v4.5"/>',
+   duo:'<path fill="currentColor" opacity=".3" d="M12 3.4l8.7 7.1v9.7a1.4 1.4 0 0 1-1.4 1.4h-4.6v-5.5H9.3v5.5H4.7a1.4 1.4 0 0 1-1.4-1.4V10.5z"/><path fill="currentColor" d="M9.3 15.9h5.4v5.7H9.3z"/>',
+   solid:'<path fill="currentColor" fill-rule="evenodd" d="M12 3.4l8.7 7.1v9.7a1.4 1.4 0 0 1-1.4 1.4h-4.6v-5.5H9.3v5.5H4.7a1.4 1.4 0 0 1-1.4-1.4V10.5zM9.3 15.9h5.4v5.7H9.3z"/>'},
+ add:{line:'<circle cx="12" cy="12" r="7.9"/><path d="M12 8.3v7.4M8.3 12h7.4"/>',
+   duo:'<circle cx="12" cy="12" r="8.4" fill="currentColor" opacity=".3"/><path fill="currentColor" d="M11 7.6h2v3.4h3.4v2H13v3.4h-2V13H7.6v-2H11z"/>',
+   solid:'<path fill="currentColor" fill-rule="evenodd" d="M7.6 3.6h8.8a4 4 0 0 1 4 4v8.8a4 4 0 0 1-4 4H7.6a4 4 0 0 1-4-4V7.6a4 4 0 0 1 4-4Zm2.5 4.4a1.05 1.05 0 0 0-1.05 1.05v1.9H7.15a1.05 1.05 0 0 0 0 2.1h1.9v1.9a1.05 1.05 0 0 0 2.1 0v-1.9h1.9a1.05 1.05 0 0 0 0-2.1h-1.9v-1.9A1.05 1.05 0 0 0 10.1 8Z"/>'},
+ ledger:{line:'<path d="M6.3 4.4h11.4v15.2l-2.9-1.7-2.8 1.7-2.9-1.7-2.8 1.7z"/><path d="M9.4 9h5.2M9.4 12.4h5.2"/>',
+   duo:'<path fill="currentColor" opacity=".3" d="M5.6 4.2h12.8v15.9l-3.2-1.9-3.2 1.9-3.2-1.9-3.2 1.9z"/><path fill="currentColor" d="M9 8.3h6v2H9zM9 12h6v2H9z"/>',
+   solid:'<path fill="currentColor" fill-rule="evenodd" d="M6.1 3.5h11.8c.6 0 1 .45 1 1v16.6l-3.5-2-3.5 2-3.5-2-3.5 2V4.5c0-.55.45-1 1-1Zm2.9 5.1v2.1h5.9V8.6Zm0 3.7v2.1h5.9v-2.1Z"/>'},
+ pricing:{line:'<path d="M11.5 3.7h7.4a1.4 1.4 0 0 1 1.4 1.4v7.4l-7.9 7.9a1.5 1.5 0 0 1-2.1 0l-6.7-6.7a1.5 1.5 0 0 1 0-2.1z"/><circle cx="16.2" cy="7.8" r="1.5"/>',
+   duo:'<path fill="currentColor" opacity=".3" d="M11.6 3.4h7.2A1.8 1.8 0 0 1 20.6 5.2v7.2l-7.9 7.9a1.8 1.8 0 0 1-2.5 0l-6.5-6.5a1.8 1.8 0 0 1 0-2.5z"/><circle cx="16.1" cy="7.9" r="2" fill="currentColor"/>',
+   solid:'<path fill="currentColor" fill-rule="evenodd" d="M11.6 3.4h7.2A1.8 1.8 0 0 1 20.6 5.2v7.2l-7.9 7.9a1.8 1.8 0 0 1-2.5 0l-6.5-6.5a1.8 1.8 0 0 1 0-2.5zm4.5 2.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>'},
+ procurement:{line:'<path d="M3.3 7.5h10.3v9.1H3.3z"/><path d="M13.6 10.3h3.5l2.9 3v3.3h-6.4z"/><circle cx="7" cy="18.4" r="1.7"/><circle cx="17" cy="18.4" r="1.7"/>',
+   duo:'<path fill="currentColor" opacity=".3" d="M3.4 6.9h10.6a.9.9 0 0 1 .9.9v8.2H3.4z"/><path fill="currentColor" d="M15.1 10.1h2.4l3.1 3.2v3.4h-5.5z"/><circle fill="currentColor" cx="7" cy="18.3" r="2.1"/><circle fill="currentColor" cx="17.4" cy="18.3" r="2.1"/>',
+   solid:'<path fill="currentColor" d="M3.6 6.6h10.6c.5 0 .9.4.9.9v8.5H3.6z"/><path fill="currentColor" d="M15.3 9.8h2.3l3.1 3.3v3.5h-5.4z"/><circle fill="currentColor" cx="7" cy="18.2" r="2.2"/><circle fill="currentColor" cx="17.4" cy="18.2" r="2.2"/>'},
+ warehouse:{line:'<path d="M12 3.6 3.9 7.7v8.6L12 20.4l8.1-4.1V7.7z"/><path d="M3.9 7.7 12 11.8l8.1-4.1M12 11.8v8.6"/>',
+   duo:'<path fill="currentColor" opacity=".32" d="M12 3.2 3.4 7.5v9.1L12 20.8l8.6-4.2V7.5z"/><path fill="currentColor" d="M12 3.2 3.4 7.5 12 11.7l8.6-4.2z"/>',
+   solid:'<path fill="currentColor" d="M12 3.2 3.4 7.5v9.1L12 20.8l8.6-4.2V7.5z"/>'},
+ manage:{line:'<circle cx="12" cy="8.3" r="3.7"/><path d="M5.2 19.9a6.8 6.8 0 0 1 13.6 0"/>',
+   duo:'<circle cx="12" cy="8.1" r="4.2" fill="currentColor" opacity=".32"/><path fill="currentColor" d="M12 13.4c3.9 0 7 2.6 7 5.8 0 .6-.5 1.1-1.1 1.1H6.1c-.6 0-1.1-.5-1.1-1.1 0-3.2 3.1-5.8 7-5.8Z"/>',
+   solid:'<circle cx="12" cy="8.1" r="4.2" fill="currentColor"/><path fill="currentColor" d="M12 13.4c3.9 0 7 2.6 7 5.8 0 .6-.5 1.1-1.1 1.1H6.1c-.6 0-1.1-.5-1.1-1.1 0-3.2 3.1-5.8 7-5.8Z"/>'},
+ people:{line:'<circle cx="9.4" cy="8.6" r="3.3"/><path d="M3.6 19.2a5.9 5.9 0 0 1 11.6 0"/><path d="M15.6 6.3a3.2 3.2 0 0 1 0 4.7"/><path d="M17.4 19.2a5.9 5.9 0 0 0-1.9-4.1"/>',
+   duo:'<circle cx="9.3" cy="8.2" r="4" fill="currentColor" opacity=".32"/><path fill="currentColor" d="M9.3 13.2c3.4 0 6.1 2.3 6.1 5.1 0 .6-.5 1.1-1.1 1.1H4.3c-.6 0-1.1-.5-1.1-1.1 0-2.8 2.7-5.1 6.1-5.1Z"/><path fill="currentColor" opacity=".32" d="M16.3 5.1a3.7 3.7 0 0 1 0 6.4V9.6a2.1 2.1 0 0 0 0-2.6z"/><path fill="currentColor" opacity=".32" d="M17.9 19.4a6.7 6.7 0 0 0-1.7-3.4c2 .5 3.4 1.9 3.4 3.4z"/>',
+   solid:'<circle cx="9.3" cy="8.2" r="4" fill="currentColor"/><path fill="currentColor" d="M9.3 13.2c3.4 0 6.1 2.3 6.1 5.1 0 .6-.5 1.1-1.1 1.1H4.3c-.6 0-1.1-.5-1.1-1.1 0-2.8 2.7-5.1 6.1-5.1Z"/><circle cx="16.9" cy="8.3" r="3.2" fill="currentColor"/><path fill="currentColor" d="M17.4 13.5c2.7 0 4.9 1.9 4.9 4.1 0 .6-.5 1.1-1.1 1.1h-3.6a7.6 7.6 0 0 0-1.6-4.7 6 6 0 0 1 1.4-.5Z"/>'}
+};
+function svgFor(id,style){
+ if(!ICONS[id]) return '';
+ var d=ICONS[id][style]||ICONS[id].solid;
+ if(style==='line') return '<svg class="v280ic v280line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+ return '<svg class="v280ic v280'+style+'" viewBox="0 0 24 24" fill="none">'+d+'</svg>';
+}
+var MORE_SVG='<svg class="v280ic" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18" cy="12" r="1.9" fill="currentColor"/></svg>';
+
+/* ---------------- وضعیت ---------------- */
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(_){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(_){}}
+function parseMain(v){try{var a=JSON.parse(v||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'}):[]}catch(_){return []}}
+var S={
+ menu: lsGet(K_MENU,'dock8')==='dock4'?'dock4':'dock8',
+ icon: (function(v){return v==='duo'||v==='line'?v:'solid'})(lsGet(K_ICON,'solid')),
+ main: parseMain(lsGet(K_MAIN,'[]')),
+ counters: lsGet(K_CNT,'show')==='hide'?'hide':'show'
+};
+
+/* ---------------- ارجاع‌های DOM ---------------- */
+var bottom=q1('nav.bottom'),navEl=bottom?q1('.nav',bottom):null;
+if(!bottom||!navEl) return;
+
+var LABELS={};
+qa('button',navEl).forEach(function(b){
+ var id=b.dataset?b.dataset.go:'';
+ if(!id) return;
+ var c=b.cloneNode(true),ic=q1('.ico',c);
+ if(ic) ic.parentNode.removeChild(ic);
+ LABELS[id]=String(c.textContent||'').replace(/\s+/g,' ').trim()||id;
+});
+function labelOf(id){return LABELS[id]||id}
+
+var wrapEl=document.createElement('div');
+wrapEl.className='dockWrap';
+bottom.insertBefore(wrapEl,navEl);
+wrapEl.appendChild(navEl);
+var fadeL=document.createElement('div'),fadeR=document.createElement('div');
+fadeL.className='v280fade l'; fadeR.className='v280fade r';
+var arrL=document.createElement('button'),arrR=document.createElement('button');
+arrL.type='button'; arrL.className='v280arrow l'; arrL.setAttribute('aria-label','بخش‌های بعدی');
+arrL.innerHTML='<svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>';
+arrR.type='button'; arrR.className='v280arrow r'; arrR.setAttribute('aria-label','بخش‌های قبلی');
+arrR.innerHTML='<svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>';
+var moreBtn=document.createElement('button');
+moreBtn.type='button'; moreBtn.className='navMore';
+moreBtn.innerHTML='<span class="ico">'+MORE_SVG+'</span><span class="lb">بیشتر</span>';
+moreBtn.style.display='none';
+wrapEl.insertBefore(fadeL,wrapEl.firstChild);
+wrapEl.insertBefore(arrL,wrapEl.firstChild);
+wrapEl.insertBefore(arrR,wrapEl.firstChild);
+wrapEl.insertBefore(fadeR,wrapEl.firstChild);
+wrapEl.appendChild(moreBtn);
+
+/* ---------------- شیت و مودال ---------------- */
+var holder=document.createElement('div');
+holder.innerHTML=
+ '<div class="v280sheetWrap" id="v280SheetWrap"><div class="v280shade" data-v280-close="1"></div><div class="v280sheet">'
++'<div class="v280sheetHead"><div><b>دسترسی سریع</b><small>بقیهٔ بخش‌هایی که به آن‌ها دسترسی داری</small></div>'
++'<button type="button" class="v280sheetClose" data-v280-close="1">✕</button></div><div class="v280sheetGrid" id="v280SheetGrid"></div></div></div>'
++'<div class="v280pickWrap" id="v280PickWrap"><div class="v280shade" data-v280-close="1"></div><div class="v280sheet">'
++'<div class="v280sheetHead"><div><b id="v280PickTitle">منوی اصلی را خودت انتخاب کن</b><small id="v280PickSub"></small></div>'
++'<button type="button" class="v280sheetClose" data-v280-close="1">✕</button></div>'
++'<div class="v280pickList" id="v280PickList"></div>'
++'<div class="v280pickFoot"><span class="cnt" id="v280PickCount"></span>'
++'<button type="button" class="v280pickCancel" id="v280PickCancel" data-v280-close="1">بعداً</button>'
++'<button type="button" class="v280pickSave" id="v280PickSave" disabled>ذخیره</button></div></div></div>';
+while(holder.firstChild) document.body.appendChild(holder.firstChild);
+var sheetWrap=q1('#v280SheetWrap'),sheetGrid=q1('#v280SheetGrid');
+var pickWrap=q1('#v280PickWrap'),pickList=q1('#v280PickList'),pickTitle=q1('#v280PickTitle'),pickSub=q1('#v280PickSub'),pickCount=q1('#v280PickCount'),pickSave=q1('#v280PickSave');
+
+/* ---------------- دسترسی‌ها و انتخاب ---------------- */
+function buttons(){return qa('button',navEl)}
+function accessibleIds(){
+ return buttons().filter(function(b){return !b.classList.contains('hidden')})
+   .map(function(b){return b.dataset.go}).filter(function(id){return !!ICONS[id]});
+}
+function pickValid(){var acc=accessibleIds();return S.main.length===MAIN_SLOTS&&S.main.every(function(id){return acc.indexOf(id)>-1})}
+function mainIds(){
+ var acc=accessibleIds();
+ if(acc.length<=4) return acc.slice();
+ if(pickValid()) return S.main.filter(function(id){return acc.indexOf(id)>-1}).slice(0,MAIN_SLOTS);
+ return acc.slice(0,MAIN_SLOTS);
+}
+function dockIds(){return S.menu==='dock8'?accessibleIds():mainIds()}
+function moreIds(){if(S.menu!=='dock4')return [];var shown=dockIds();return accessibleIds().filter(function(id){return shown.indexOf(id)<0})}
+function activePageId(){var el=document.querySelector('.page.active');if(!el||!el.id)return '';var m=String(el.id).match(/^page(.+)$/);return m?(m[1].charAt(0).toLowerCase()+m[1].slice(1)):''}
+
+/* ---------------- شمارنده‌ها (از دادهٔ خود اپ) ---------------- */
+function pos(n){return typeof n==='number'&&isFinite(n)&&n>0?n:0}
+function nTodayTx(){
+ try{
+  var k=dateKey(today());
+  return pos(txs.filter(function(t){return t&&dateKey(t.date)===k}).length);
+ }catch(_){return 0}
+}
+function nPendingPricing(){
+ try{
+  var n=0;
+  txs.forEach(function(t){
+   var b=[];try{b=pricingBatchesFor(t)||[]}catch(_){b=[]}
+   b.forEach(function(x){if(x&&!(x.pricingApproved||x.documentApproved))n++});
+  });
+  return pos(n);
+ }catch(_){return 0}
+}
+function nOpenProc(){
+ try{
+  var a=(Array.isArray(procurement)?procurement:[]).filter(function(r){return r&&r.approvalStatus==='pending'}).length;
+  var b=(Array.isArray(quotes)?quotes:[]).filter(function(q){return q&&q.status!=='done'}).length;
+  return pos(a+b);
+ }catch(_){return 0}
+}
+function nInTransit(){
+ try{
+  var n=0;
+  (Array.isArray(procurement)?procurement:[]).forEach(function(r){
+   if(!r||r.approvalStatus!=='approved')return;
+   (r.items||[]).forEach(function(it){if(it&&it.status==='bought'&&it.deliveryDate&&!it.warehouseReceived)n++});
+  });
+  return pos(n);
+ }catch(_){return 0}
+}
+var COUNTERS={add:nTodayTx,pricing:nPendingPricing,procurement:nOpenProc,warehouse:nInTransit};
+function badgeText(id){
+ var n=0;try{n=COUNTERS[id]?COUNTERS[id]():0}catch(_){n=0}
+ if(!n)return '';
+ try{return fa(n)}catch(_){}
+ return String(n);
+}
+
+/* ---------------- رنگ‌آمیزی آیکون‌ها و نشان‌ها ---------------- */
+var paintSig='';
+function paintIcons(){
+ var s=S.icon+'|'+S.counters+'|'+buttons().map(function(b){return b.dataset.go+':'+(S.counters==='show'?badgeText(b.dataset.go):'')}).join(',');
+ if(s===paintSig)return; paintSig=s;
+ buttons().forEach(function(b){
+  var id=b.dataset.go;if(!ICONS[id])return;
+  var ico=q1('.ico',b);if(!ico)return;
+  var bd=(S.counters==='show')?badgeText(id):'';
+  ico.innerHTML=svgFor(id,S.icon)+(bd?'<span class="v280badge">'+bd+'</span>':'');
+ });
+}
+
+/* ---------------- اسکرول کپسول ---------------- */
+var SL_NEG=true,slReady=false;
+function initScrollMode(){
+ if(slReady)return;
+ if(navEl.scrollWidth-navEl.clientWidth<=1)return;   /* هنوز اسکرول‌پذیر نیست (مثلاً پیش از ورود) */
+ var keep=navEl.scrollLeft;
+ try{navEl.scrollLeft=-1}catch(_){}
+ SL_NEG=navEl.scrollLeft<0;
+ try{navEl.scrollLeft=keep}catch(_){}
+ slReady=true;
+}
+function slMax(){return Math.max(0,navEl.scrollWidth-navEl.clientWidth)}
+function slPos(){initScrollMode();return SL_NEG?Math.abs(navEl.scrollLeft):navEl.scrollLeft}
+function slSet(v){initScrollMode();v=Math.max(0,Math.min(slMax(),v));try{navEl.scrollLeft=SL_NEG?-v:v}catch(_){}}
+function updateArrows(){
+ if(!wrapEl.classList.contains('navScroll'))return;
+ var max=slMax(),p=slPos(),s=p<=2,e=p>=max-2;
+ arrR.classList.toggle('off',s);arrL.classList.toggle('off',e);
+ fadeR.style.opacity=s?0:1;fadeL.style.opacity=e?0:1;
+}
+function animateScroll(to){
+ initScrollMode();
+ var from=slPos(),target=Math.max(0,Math.min(slMax(),to)),t0=null,dur=240;
+ (function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/dur);slSet(from+(target-from)*p);updateArrows();if(p<1)requestAnimationFrame(step)})(performance.now());
+}
+function stepItems(dir){animateScroll(slPos()+dir*68)}
+function nudge(delta){initScrollMode();slSet(slPos()+delta);updateArrows()}
+
+/* ---------------- چیدمان منو ---------------- */
+function markMore(){
+ var cur=activePageId(),on=false;
+ if(S.menu==='dock4'&&accessibleIds().length>4){on=dockIds().indexOf(cur)<0&&accessibleIds().indexOf(cur)>-1}
+ moreBtn.classList.toggle('active',on);
+}
+function layout(withPersonalize){
+ var acc=accessibleIds();
+ var scroll=(S.menu==='dock8')&&acc.length>4;
+ navEl.classList.toggle('v280scroll',scroll);
+ wrapEl.classList.toggle('navScroll',scroll);
+ wrapEl.style.display=acc.length?'':'none';
+ buttons().forEach(function(b){b.style.order='';b.classList.remove('v280off')});
+ if(S.menu==='dock4'){
+  var main=mainIds();
+  buttons().forEach(function(b){
+   var i=main.indexOf(b.dataset.go);
+   if(i>-1){b.style.order=String(i)}
+   else if(!b.classList.contains('hidden')){b.classList.add('v280off')}
+  });
+  var hasMore=acc.length>4;
+  moreBtn.style.display=hasMore?'':'none';
+  if(hasMore)moreBtn.style.order=String(main.length);
+ }else{
+  moreBtn.style.display='none';
+ }
+ paintIcons();
+ requestAnimationFrame(updateArrows);
+ markMore();
+ if(withPersonalize!==false) renderPersonalize();
+}
+
+/* ---------------- شیت «بیشتر» ---------------- */
+function renderSheet(){
+ var ids=moreIds(),cur=activePageId();
+ sheetGrid.innerHTML=ids.length?ids.map(function(id){
+  return '<button type="button" data-v280go="'+id+'" class="'+(id===cur?'on':'')+'">'+svgFor(id,S.icon)+'<span>'+labelOf(id)+'</span></button>';
+ }).join(''):'<div class="v280sheetEmpty">بخش دیگری در «بیشتر» نیست.</div>';
+}
+function openSheet(){renderSheet();sheetWrap.classList.add('on')}
+function closeSheet(){sheetWrap.classList.remove('on')}
+function closePicker(){pickWrap.classList.remove('on')}
+
+/* ---------------- مودال انتخاب منوی اصلی ---------------- */
+function openPicker(auto){
+ var acc=accessibleIds();
+ pickTitle.textContent=auto?'منوی اصلی را خودت انتخاب کن':'تغییر آیتم‌های منوی اصلی';
+ pickSub.textContent='شما '+acc.length+' بخش در دسترس دارید. '+MAIN_SLOTS+' بخش پرکاربرد را برای منوی اصلی انتخاب کنید؛ بقیه در «بیشتر» می‌مانند.';
+ renderPickList();
+ pickWrap.classList.add('on');
+}
+function renderPickList(){
+ var acc=accessibleIds();
+ var sel=pickValid()?S.main.slice():S.main.filter(function(id){return acc.indexOf(id)>-1});
+ pickList.innerHTML=acc.map(function(id){
+  var at=sel.indexOf(id),on=at>-1,dim=!on&&sel.length>=MAIN_SLOTS;
+  return '<button type="button" class="v280pickRow'+(on?' sel':'')+(dim?' dim':'')+'" data-v280pick="'+id+'">'
+   +'<span class="pi">'+svgFor(id,S.icon)+'</span>'
+   +'<span class="pn">'+labelOf(id)+'<small>'+(on?'در منوی اصلی':'می‌رود داخل «بیشتر»')+'</small></span>'
+   +'<span class="ord">'+(on?at+1:'')+'</span></button>';
+ }).join('');
+ pickCount.textContent=sel.length+' از '+MAIN_SLOTS+' انتخاب شده';
+ pickSave.disabled=sel.length!==MAIN_SLOTS;
+}
+
+/* ---------------- زیربخش «نمایش منو» در پنل شخصی‌سازی ---------------- */
+var displayAcc=null,menuChoices=null,iconChoices=null,countChoices=null,explainEl=null,mainRow=null,mainList=null;
+function injectPersonalize(){
+ var inner=q1('#personalizeBody .personalizeInner')||q1('#personalizeBody');
+ if(!inner||q1('#v280DisplayAcc'))return;
+ var box=document.createElement('div');
+ box.className='v280subAcc';box.id='v280DisplayAcc';
+ box.innerHTML=
+  '<button type="button" class="v280subHead" id="v280DisplayToggle" aria-expanded="false"><span>نمایش منو</span>'
+ +'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>'
+ +'<div class="v280subBody" id="v280DisplayBody">'
+ +'<div class="personalizeOption"><div class="personalizeOptionTitle">سبک منو</div>'
+ +'<div class="personalizeChoices" role="group" aria-label="سبک منو" id="v280MenuChoices"></div></div>'
+ +'<div class="v280explain" id="v280MenuExplain"></div>'
+ +'<div class="personalizeOption"><div class="personalizeOptionTitle">سبک آیکون</div>'
+ +'<div class="personalizeChoices" role="group" aria-label="سبک آیکون" id="v280IconChoices"></div></div>'
+ +'<div class="personalizeOption"><div class="personalizeOptionTitle">شمارنده‌ها</div>'
+ +'<div class="personalizeChoices" role="group" aria-label="شمارنده‌ها" id="v280CountChoices"></div></div>'
+ +'<div class="v280mainRow hidden" id="v280MainRow"><span>آیتم‌های منوی اصلی: <b id="v280MainList">—</b></span>'
+ +'<button type="button" id="v280ChangeMain">تغییر</button></div>'
+ +'</div>';
+ inner.appendChild(box);
+ displayAcc=q1('#v280DisplayAcc');menuChoices=q1('#v280MenuChoices');iconChoices=q1('#v280IconChoices');
+ countChoices=q1('#v280CountChoices');explainEl=q1('#v280MenuExplain');mainRow=q1('#v280MainRow');mainList=q1('#v280MainList');
+ q1('#v280DisplayToggle').addEventListener('click',function(){
+  var open=!displayAcc.classList.contains('open');
+  displayAcc.classList.toggle('open',open);
+  this.setAttribute('aria-expanded',open?'true':'false');
+  if(open)layout();
+ });
+ menuChoices.addEventListener('click',function(e){
+  var b=e.target.closest('[data-v280menu]');if(!b)return;
+  S.menu=b.getAttribute('data-v280menu');lsSet(K_MENU,S.menu);
+  layout();
+  if(S.menu==='dock4'&&accessibleIds().length>4&&!pickValid())openPicker(true);
+ });
+ iconChoices.addEventListener('click',function(e){
+  var b=e.target.closest('[data-v280icon]');if(!b)return;
+  S.icon=b.getAttribute('data-v280icon');lsSet(K_ICON,S.icon);
+  layout();
+ });
+ countChoices.addEventListener('click',function(e){
+  var b=e.target.closest('[data-v280cnt]');if(!b)return;
+  S.counters=b.getAttribute('data-v280cnt');lsSet(K_CNT,S.counters);
+  layout();
+ });
+ q1('#v280ChangeMain').addEventListener('click',function(){openPicker(false)});
+}
+function renderPersonalize(){
+ if(!menuChoices)return;
+ var n=accessibleIds().length;
+ menuChoices.innerHTML=
+  '<button type="button" data-v280menu="dock8" class="'+(S.menu==='dock8'?'active':'')+'">اسکرولی</button>'
+ +'<button type="button" data-v280menu="dock4" class="'+(S.menu==='dock4'?'active':'')+'">3 + بیشتر</button>';
+ iconChoices.innerHTML=[['solid','توپر'],['duo','دو تُن'],['line','خطی']].map(function(p){
+  return '<button type="button" data-v280icon="'+p[0]+'" class="'+(S.icon===p[0]?'active':'')+'">'+svgFor('home',p[0])+'<span>'+p[1]+'</span></button>';
+ }).join('');
+ countChoices.innerHTML=
+  '<button type="button" data-v280cnt="show" class="'+(S.counters==='show'?'active':'')+'">نمایش</button>'
+ +'<button type="button" data-v280cnt="hide" class="'+(S.counters==='hide'?'active':'')+'">مخفی</button>';
+ var ex;
+ if(S.menu==='dock8'){
+  ex=n>4?('این کاربر به '+n+' بخش دسترسی دارد؛ همهٔ '+n+' بخش داخل کپسول شناور می‌آید و با کشیدن یا فلش‌ها دیده می‌شود.')
+        :('این کاربر به '+n+' بخش دسترسی دارد؛ همهٔ آن‌ها بدون اسکرول در کپسول جا می‌شوند.');
+ }else{
+  ex=n>4?('این کاربر به '+n+' بخش دسترسی دارد؛ انتخاب در دست خودش است: '+MAIN_SLOTS+' بخش در منوی اصلی و '+moreIds().length+' بخش در «بیشتر».')
+        :('این کاربر فقط '+n+' بخش دارد (4 یا کمتر)؛ همهٔ آن‌ها بدون دکمهٔ «بیشتر» نمایش داده می‌شوند.');
+ }
+ explainEl.textContent=ex;
+ var showRow=S.menu==='dock4'&&n>4;
+ mainRow.classList.toggle('hidden',!showRow);
+ if(showRow)mainList.textContent=mainIds().map(labelOf).join('، ');
+}
+
+/* ---------------- رویدادها ---------------- */
+moreBtn.addEventListener('click',function(){openSheet()});
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(!t||!t.closest)return;
+ if(t.closest('[data-v280-close]')){
+  var w=t.closest('.v280sheetWrap,.v280pickWrap');
+  if(w)w.classList.remove('on');
+  return;
+ }
+ var g=t.closest('[data-v280go]');
+ if(g){closeSheet();try{go(g.getAttribute('data-v280go'))}catch(_){}}
+},true);
+pickList.addEventListener('click',function(e){
+ var row=e.target.closest('[data-v280pick]');if(!row)return;
+ var id=row.getAttribute('data-v280pick');
+ var acc=accessibleIds();
+ var sel=pickValid()?S.main.slice():S.main.filter(function(x){return acc.indexOf(x)>-1});
+ var at=sel.indexOf(id);
+ if(at>-1)sel.splice(at,1);
+ else{if(sel.length>=MAIN_SLOTS)return;sel.push(id)}
+ S.main=sel;renderPickList();
+});
+pickSave.addEventListener('click',function(){
+ if(!pickValid())return;
+ lsSet(K_MAIN,JSON.stringify(S.main.slice(0,MAIN_SLOTS)));
+ closePicker();layout();
+});
+arrL.addEventListener('click',function(){stepItems(1)});
+arrR.addEventListener('click',function(){stepItems(-1)});
+navEl.addEventListener('scroll',updateArrows,{passive:true});
+(function(){
+ var down=false,startX=0,startPos=0,moved=0;
+ navEl.addEventListener('pointerdown',function(e){
+  if(!navEl.classList.contains('v280scroll'))return;
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  initScrollMode();down=true;moved=0;startX=e.clientX;startPos=slPos();
+  window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+ });
+ function onMove(e){
+  if(!down)return;
+  var dx=e.clientX-startX;moved=Math.max(moved,Math.abs(dx));
+  if(moved<4)return;
+  navEl.classList.add('v280grabbing');
+  if(e.cancelable)e.preventDefault();
+  slSet(startPos-dx);updateArrows();
+ }
+ function onUp(){
+  if(!down)return;down=false;navEl.classList.remove('v280grabbing');
+  window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);
+ }
+ navEl.addEventListener('wheel',function(e){
+  if(!navEl.classList.contains('v280scroll'))return;
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  e.preventDefault();nudge(e.deltaY);
+ },{passive:false});
+})();
+window.addEventListener('resize',function(){requestAnimationFrame(updateArrows)});
+
+/* ---------------- اتصال به منطق اپ ---------------- */
+try{
+ var _ap=applyPermissions;
+ applyPermissions=function(){var r=_ap.apply(this,arguments);try{layout()}catch(_){}return r};
+}catch(_){}
+try{
+ var _g=go;
+ go=function(page){var r=_g.apply(this,arguments);try{closeSheet();layout(false)}catch(_){}return r};
+}catch(_){}
+try{
+ var _ra=renderAll;
+ renderAll=function(){var r=_ra.apply(this,arguments);try{layout(false)}catch(_){}return r};
+}catch(_){}
+
+/* ---------------- شروع ---------------- */
+function v280boot(){
+ try{injectPersonalize()}catch(_){}
+ try{S.main=S.main.filter(function(id){return accessibleIds().indexOf(id)>-1})}catch(_){}
+ try{layout()}catch(_){}
+}
+v280boot();
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',v280boot,{once:true});
+})();
+
 boot();
 })();
 </script>
@@ -7418,4 +7848,97 @@ select.driverLockedField{-webkit-appearance:none;appearance:none;background-imag
 
 /* v274 - مداد ویرایش شخص: بدون کادر و پس‌زمینه */
 #pplLedgerSheet .bbTools .pplEditPencil{background:transparent!important;border:0!important;box-shadow:none!important}
+</style>
+
+<style id="v280-menu-dock-css">
+/* ---------- نوار پایین: فقط ظرف شفاف؛ کپسول شیشه‌ای داخلش ---------- */
+nav.bottom{background:transparent!important;border-top:0!important;box-shadow:none!important;height:auto!important;display:flex!important;justify-content:center!important;align-items:flex-end!important;padding:0 10px 9px!important;pointer-events:none!important}
+nav.bottom:after{display:none!important}
+.dockWrap{pointer-events:auto;position:relative;width:100%;max-width:680px;margin:0 auto;background:rgba(255,255,255,.82);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border-radius:28px;padding:6px;box-shadow:0 8px 26px rgba(15,45,70,.15),0 1px 0 rgba(255,255,255,.9) inset;display:flex;align-items:stretch}
+.dockWrap.navScroll{padding:6px 42px}
+nav.bottom .nav{width:100%;max-width:none;margin:0;height:auto;display:flex;gap:2px;flex:1 1 auto;min-width:0;overflow:visible}
+nav.bottom .nav.v280scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;-webkit-overflow-scrolling:touch}
+nav.bottom .nav.v280scroll::-webkit-scrollbar{display:none}
+nav.bottom .nav.v280grabbing{cursor:grabbing}
+nav.bottom .nav button{position:relative;flex:1 1 0;min-width:0;border:0;background:0;color:#8b969f;font-size:9.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 3px 6px;border-radius:22px;line-height:1.05;transition:color .18s,background .22s,transform .15s}
+nav.bottom .nav button.hidden{display:none!important}
+nav.bottom .nav button.v280off{display:none!important}
+nav.bottom .nav.v280scroll button{flex:0 0 64px;min-width:64px}
+nav.bottom .nav button:active{transform:scale(.94)}
+nav.bottom .nav button.active{color:var(--blue2);background:color-mix(in srgb,var(--blue2) 13%,#fff)}
+nav.bottom .nav button.active .lb{font-weight:800}
+nav.bottom .nav button .ico{position:relative;width:24px;height:24px;display:block;line-height:1}
+nav.bottom .nav button .ico svg{width:24px;height:24px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom .nav button.active .ico svg{stroke-width:2.1}
+/* نشان عددی */
+.v280badge{position:absolute;top:-6px;left:-7px;min-width:17px;height:17px;border-radius:999px;background:#a3c1d8;color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;padding:0 4px;line-height:1;direction:ltr}
+nav.bottom .nav button.active>.ico .v280badge{background:var(--blue2)}
+/* دکمهٔ «بیشتر» */
+.navMore{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:0;color:#8b969f;font-size:9.5px;font-weight:600;padding:8px 8px 6px;border-radius:22px;line-height:1.05;transition:color .18s,background .22s}
+.navMore:active{transform:scale(.94)}
+.navMore.active{color:var(--blue2);background:color-mix(in srgb,var(--blue2) 13%,#fff)}
+.navMore .ico{position:relative;width:24px;height:24px;display:block;line-height:1}
+.navMore .ico svg{width:24px;height:24px;display:block;stroke:none;fill:none}
+/* فلش‌ها و محوکننده‌های اسکرول */
+.v280arrow{position:absolute;top:6px;bottom:6px;width:34px;border:0;border-radius:19px;padding:0;display:none;place-items:center;background:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.72));color:var(--blue2);cursor:pointer;z-index:3}
+.dockWrap.navScroll .v280arrow{display:grid}
+.v280arrow.l{left:5px}
+.v280arrow.r{right:5px}
+.v280arrow.off{opacity:.28;pointer-events:none}
+.v280arrow svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.v280fade{position:absolute;top:6px;bottom:6px;width:34px;pointer-events:none;z-index:2;opacity:0;transition:opacity .2s}
+.v280fade.l{left:5px;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+.v280fade.r{right:5px;background:linear-gradient(270deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+/* ---------- آیکون‌ها در سه سبک ---------- */
+svg.v280solid,svg.v280duo{stroke:none!important}
+svg.v280line{fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+nav.bottom .nav button.active .ico svg.v280line{stroke-width:1.95!important}
+/* ---------- شیت «بیشتر» و مودال انتخاب ---------- */
+.v280sheetWrap,.v280pickWrap{position:fixed;inset:0;z-index:950;display:none}
+.v280pickWrap{z-index:960}
+.v280sheetWrap.on,.v280pickWrap.on{display:block}
+.v280shade{position:absolute;inset:0;background:#0b213099;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.v280sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:680px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:26px;padding:16px 14px;box-shadow:0 -8px 40px rgba(10,35,55,.28);animation:v280up .22s cubic-bezier(.3,1.1,.5,1)}
+@keyframes v280up{from{transform:translateY(110%)}to{transform:none}}
+.v280sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.v280sheetHead b{font-size:14px}
+.v280sheetHead small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;font-weight:500;line-height:1.8}
+.v280sheetClose{width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#65757f;font-size:16px;line-height:1;padding:0;flex:none}
+.v280sheetGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.v280sheetGrid button{border:1px solid var(--line);border-radius:16px;padding:14px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:10.5px;font-weight:700;color:#6f7d88;background:var(--card)}
+.v280sheetGrid button svg{width:25px;height:25px}
+.v280sheetGrid button.on{color:var(--blue2);background:color-mix(in srgb,var(--blue2) 9%,#fff);border-color:color-mix(in srgb,var(--blue2) 32%,#fff)}
+.v280sheetEmpty{font-size:11.5px;color:var(--muted);text-align:center;padding:14px 4px}
+.v280pickList{display:grid;gap:7px;max-height:330px;overflow:auto}
+.v280pickRow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px;font:inherit;text-align:right;color:var(--text)}
+.v280pickRow .pi{width:26px;height:26px;color:#8694a0;flex:none}
+.v280pickRow .pi svg{width:26px;height:26px}
+.v280pickRow .pn{flex:1;font-size:12px;font-weight:700;min-width:0}
+.v280pickRow .pn small{display:block;font-size:9.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.v280pickRow .ord{width:23px;height:23px;border-radius:50%;border:1.5px solid #d5dee5;display:grid;place-items:center;font-size:10px;font-weight:800;color:#a2aeb8;flex:none}
+.v280pickRow.sel{border-color:var(--blue2);background:color-mix(in srgb,var(--blue2) 7%,#fff)}
+.v280pickRow.sel .pi{color:var(--blue2)}
+.v280pickRow.sel .ord{border-color:var(--blue2);background:var(--blue2);color:#fff}
+.v280pickRow.dim{opacity:.45}
+.v280pickFoot{display:flex;align-items:center;gap:9px;margin-top:12px}
+.v280pickFoot .cnt{flex:1;font-size:11px;color:#5f707c}
+.v280pickSave{height:44px;border:0;border-radius:12px;background:var(--blue2);color:#fff;font:inherit;font-weight:800;padding:0 20px}
+.v280pickSave[disabled]{opacity:.4}
+.v280pickCancel{height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;color:#69757f;font:inherit;font-size:12px;font-weight:700;padding:0 16px}
+/* ---------- زیربخش «نمایش منو» در پنل شخصی‌سازی ---------- */
+.v280subAcc{border-top:1px solid #edf0f4}
+.v280subHead{width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;padding:11px 2px;font:inherit;font-size:13px;font-weight:750;color:var(--text);text-align:right}
+.v280subHead>span{flex:1}
+.v280subHead svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.v280subAcc.open .v280subHead svg{transform:rotate(180deg)}
+.v280subBody{display:none;padding:0 2px 4px}
+.v280subAcc.open .v280subBody{display:block}
+.v280subBody .personalizeOption:first-child{border-top:0;padding-top:4px}
+.v280explain{font-size:10.5px;line-height:1.9;color:#5f707c;background:#f4f8fb;border:1px solid #e3edf3;border-radius:11px;padding:9px 10px;margin:2px 0 6px}
+.v280mainRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:9px 10px;background:#f7f9fa;border:1px solid var(--line);border-radius:11px;font-size:11px;color:#4d5c67}
+.v280mainRow.hidden{display:none!important}
+.v280mainRow b{font-weight:800}
+.v280mainRow button{margin-inline-start:auto;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font:inherit;font-size:10.5px;font-weight:800;color:var(--blue)}
+#v280IconChoices button{display:inline-flex;align-items:center;gap:5px}
+#v280IconChoices button svg{width:16px;height:16px}
 </style>
