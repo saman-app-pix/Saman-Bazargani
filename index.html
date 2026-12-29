@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#ffffff" name="theme-color"/>
-<meta name="saman-build" content="v282"/>
+<meta name="saman-build" content="v283"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; connect-src 'self' https://eiobajtihwxdlfxufmbg.supabase.co wss://eiobajtihwxdlfxufmbg.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
@@ -530,7 +530,7 @@ textarea{min-height:64px}
 #pageWarehouse .warehouseBatchTools>button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:34px!important;height:auto!important;margin:0!important;padding:5px 3px!important;border-radius:8px!important;font-family:inherit!important;font-size:clamp(9px,2.45vw,11px)!important;font-weight:600!important;line-height:1.3!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;box-sizing:border-box!important}
 @media(max-width:360px){#pageWarehouse .warehouseSection>.listTabs>button{font-size:11px!important;padding:5px 3px!important}#pageWarehouse .warehouseBatchTools{gap:4px!important;padding:4px!important}#pageWarehouse .warehouseBatchTools>button{font-size:9px!important;padding:4px 2px!important;min-height:34px!important}}
 </style>
-<meta name="saman-build" content="v282">
+<meta name="saman-build" content="v283">
 
 <style id="v213-fund-transfer-split">
 .fundActOverlay,.fundPickerOverlay{position:fixed;inset:0;z-index:100520;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(15,28,45,.48);backdrop-filter:blur(2px)}
@@ -755,8 +755,8 @@ button.supplyLinkTag{border:0;font-family:inherit;text-align:right;cursor:pointe
 <div class="twocol purchaseAmountGrid">
 <div class="amountSourceField">
 <label class="flabel">اصل خرید (ریال)</label>
-<div class="amountSourceRow"><input class="finput moneyInput" id="txPurchase" inputmode="numeric"/><select class="select sourceSelect" id="purchaseSource" aria-label="منبع تأمین اصل خرید"><option value="cashbox">تنخواه</option><option value="driver">کارت رانندگان</option><option value="mixed">ترکیبی</option></select></div>
-<div class="mixedSourceRows hidden" id="purchaseMixed"><div class="mixedSourceRow"><input class="finput moneyInput" id="purchaseCash" inputmode="numeric" placeholder="مبلغ بخش اول"/><select class="select partSource" id="purchasePart1Source" aria-label="منبع بخش اول اصل خرید"><option value="cashbox">تنخواه</option><option value="driver">کارت رانندگان</option><option value="basket">سبد</option></select></div><div class="mixedSourceRow"><input class="finput moneyInput" id="purchaseDriver" inputmode="numeric" placeholder="مبلغ بخش دوم"/><select class="select partSource" id="purchasePart2Source" aria-label="منبع بخش دوم اصل خرید"><option value="driver">کارت رانندگان</option><option value="cashbox">تنخواه</option></select></div></div>
+<div class="amountSourceRow"><input class="finput moneyInput" id="txPurchase" inputmode="numeric"/><select class="select sourceSelect" id="purchaseSource" aria-label="منبع تأمین اصل خرید"><option value="cashbox">تنخواه</option><option value="driver">کارت رانندگان</option><option value="mixed">ترکیبی</option><option value="debt">بدهی اشخاص</option></select></div>
+<div class="mixedSourceRows hidden" id="purchaseMixed"><div class="mixedSourceRow"><input class="finput moneyInput" id="purchaseCash" inputmode="numeric" placeholder="مبلغ بخش اول"/><select class="select partSource" id="purchasePart1Source" aria-label="منبع بخش اول اصل خرید"><option value="cashbox">تنخواه</option><option value="driver">کارت رانندگان</option><option value="basket">سبد</option><option value="debt">بدهی اشخاص</option></select></div><div class="mixedSourceRow"><input class="finput moneyInput" id="purchaseDriver" inputmode="numeric" placeholder="مبلغ بخش دوم"/><select class="select partSource" id="purchasePart2Source" aria-label="منبع بخش دوم اصل خرید"><option value="driver">کارت رانندگان</option><option value="cashbox">تنخواه</option><option value="debt">بدهی اشخاص</option></select></div></div>
 </div>
 <label class="officialInvoiceChoice" id="officialInvoiceChoice"><input type="checkbox" id="txOfficialInvoice"><span><b id="officialInvoiceTitle">فاکتور رسمی</b><small>این فاکتور رسمی بوده و تمامی پرداختی‌ها از طریق واحد مالی انجام شده است.</small></span></label>
 <div class="amountSourceField legacyFreightFields hidden">
@@ -787,6 +787,11 @@ button.supplyLinkTag{border:0;font-family:inherit;text-align:right;cursor:pointe
   <label class="v249PoolToggle"><input type="checkbox" id="purchasePoolToggle"><span>استفاده از سبد تخفیفات</span></label>
   <div class="v249PoolRow hidden" id="purchasePoolRow"><input class="finput moneyInput" id="purchasePoolAmount" inputmode="numeric" placeholder="مبلغ مصرف (ریال)"><span class="v249PoolMax" id="purchasePoolMax"></span></div>
  </div>
+</div>
+<div class="sourceBox hidden" id="purchaseDebtSourceBox">
+ <div class="sourceTitle">پرداخت از بدهی اشخاص بدهکار</div>
+ <div id="purchaseDebtOptions"><div class="fundMeta">شخص بدهکاری برای انتخاب وجود ندارد.</div></div>
+ <div class="fundMeta" id="purchaseDebtTotal" style="margin-top:6px">جمع پرداخت از بدهی: ۰ ریال</div>
 </div>
 <div class="purchaseInvoiceMini" id="purchaseInvoiceMini">
  <button class="purchaseInvoiceCamera" id="purchaseInvoiceCamera" type="button" aria-label="بارگذاری عکس فاکتور" title="عکس فاکتور خرید"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -1764,7 +1769,7 @@ const persianDate=d=>{const parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{
 const today=()=>persianDate(new Date());
 const nowParts=()=>{const d=new Date();return {date:persianDate(d),time:new Intl.DateTimeFormat('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}).format(d),iso:d.toISOString()}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
-const sourceText=s=>s==='cashbox'?'تنخواه':s==='driver'?'کارت رانندگان':s==='person'?'حساب شخص':s==='official'?'واریز مستقیم از حساب شرکت':s==='credit'?'اعتبار خرید بعدی':s==='return'?'مرجوعی':'ترکیبی';
+const sourceText=s=>s==='cashbox'?'تنخواه':s==='driver'?'کارت رانندگان':s==='person'?'حساب شخص':s==='official'?'واریز مستقیم از حساب شرکت':s==='credit'?'اعتبار خرید بعدی':s==='return'?'مرجوعی':s==='debt'?'بدهی اشخاص':'ترکیبی';
 function load(k,f){if(Object.prototype.hasOwnProperty.call(__lsFail,k))return __lsFail[k];try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f))}catch(e){return f}}
 // v232: به هر رکوردِ «تغییرکرده» یک مهر زمان (_m) می‌زند تا ادغام چنددستگاهی بتواند
 // تازه‌ترین نسخه را تشخیص دهد و هیچ رکوردی با نسخهٔ کهنه‌تر بازنویسی/پاک نشود.
@@ -2251,7 +2256,7 @@ function personPurchaseUnpaidOf(x){
  const gross=Math.max(0,Number(x.purchase)||0);
  const disc=Math.max(0,Number(x.poolUsed)||0);
  const d=Math.max(0,gross-disc);
- const paid=Math.min(d,Math.max(0,Number(x.purchaseCash)||0)+Math.max(0,Number(x.purchaseDriver)||0));
+ const paid=Math.min(d,Math.max(0,Number(x.purchaseCash)||0)+Math.max(0,Number(x.purchaseDriver)||0)+txDebtTotal(x));
  return Math.max(0,d-paid);
 }
 function balanceDeltaOf(x){
@@ -2263,7 +2268,7 @@ function balanceDeltaOf(x){
  // v272: اگر خرید سبد «تعهد روزهای بعد» دارد، همان مبنا است؛ وگرنه برای خرید دارای شخص، ماندهٔ تأمین‌نشده به حساب شخص می‌رود.
  const hasBasket=!!(x.purchaseBasket&&!x.deposit);
  const creditBack=hasBasket?basketRemainingOf(x):personPurchaseUnpaidOf(x);
- return (Number(x.deposit)||0)+driverCredit-(x.officialInvoice?0:effectivePurchaseOf(x))+(x.officialInvoice?0:creditBack)-(x.officialInvoice?0:(Number(x.freight)||0));
+ return (Number(x.deposit)||0)+driverCredit-(x.officialInvoice?0:effectivePurchaseOf(x))+(x.officialInvoice?0:creditBack)+(x.officialInvoice?0:txDebtTotal(x))-(x.officialInvoice?0:(Number(x.freight)||0));
 }
 function driverFundUsesForAmount(amount){
  let remaining=Math.max(0,Number(amount)||0);const uses=[];
@@ -2703,7 +2708,7 @@ function availableDriverFundBalance(){return driverFunds.reduce((sum,f)=>sum+fun
 function syncDriverSourceAvailability(){if(driverEditLock)return true;const hasBalance=availableDriverFundBalance()>0.000001;['purchaseSource','freightSource','purchasePart1Source','purchasePart2Source','freightPart1Source','freightPart2Source'].forEach(id=>{const el=$(id);if(!el)return;const opt=[...el.options].find(o=>o.value==='driver');if(opt)opt.disabled=!hasBalance;if(!hasBalance&&el.value==='driver')el.value='cashbox'});return hasBalance}
 function setMixed(which){$(which+'Mixed').classList.toggle('hidden',$(which+'Source').value!=='mixed');syncDriverSourceAvailability()}
 function resetForm(){editingId=null;withdrawDriverLock=false;withdrawDriverLockAmount=0;withdrawDriverLockUses=[];driverEditLock=false;driverEditLockDriverAmount=0;driverEditLockFreightAmount=0;dateEditLock=false;forcedSupplyLink=null;purchaseInvoicePhoto='';purchaseInvoiceChanged=false;setPurchaseInvoicePreview('');$('supplyLinkBox')?.classList.remove('hidden');$('supplyLinkBox')?.classList.remove('autoLinked');$('supplyLinkAutoStatus')?.classList.add('hidden');applyDepositTypePermissions();$('formTitle').textContent='ثبت تراکنش';$('cancelEdit').classList.add('hidden');$('txDate').value=today();if($('purchaseDeliveryDate'))$('purchaseDeliveryDate').value=today();if($('purchaseDeliveryDelay'))$('purchaseDeliveryDelay').value='0';$('txDesc').value='';['txDeposit','txPurchase','txFreight','purchaseCash','purchaseDriver','freightCash','freightDriver','purchaseBasketAmount','txWithdraw','withdrawCash','withdrawDriver','withdrawBasket'].forEach(id=>{const el=$(id);if(el)el.value=''});if($('withdrawSource'))$('withdrawSource').value='cashbox';if($('withdrawMixed'))$('withdrawMixed').classList.add('hidden');if($('withdrawFundOptions'))delete $('withdrawFundOptions').dataset.rendered;syncWithdrawUI();renderWithdrawFundOptions([]);if($('purchaseBasketToggle'))$('purchaseBasketToggle').checked=false;if($('purchaseBasketAmount'))delete $('purchaseBasketAmount').dataset.userEdited;if($('purchaseBasketAmountRow'))$('purchaseBasketAmountRow').classList.add('hidden');$('depositType').value='cashbox';$('purchaseSource').value='cashbox';$('freightSource').value='cashbox';if($('purchasePart1Source'))$('purchasePart1Source').value='cashbox';setMixed('purchase');setMixed('freight');if($('supplyLinkRequest')){$('supplyLinkRequest').disabled=false;$('supplyLinkRequest').value='';}if($('txNoFreight'))$('txNoFreight').checked=false;if($('txOfficialInvoice'))$('txOfficialInvoice').checked=false;renderSupplyLinkOptions();setMode('deposit')}
-function validateMixed(source,total,cashId,driverId,label){if(source!=='mixed')return source==='cashbox'?{cash:total,driver:0}:{cash:0,driver:total};let a=toRial($(cashId).value),b=toRial($(driverId).value);if(a+b!==total){alert('مجموع دو بخش منبع تأمین برای '+label+' باید دقیقاً برابر مبلغ '+label+' باشد.');return null}const prefix=cashId.startsWith('purchase')?'purchase':'freight';const s1=$(prefix+'Part1Source')?.value||'cashbox',s2=$(prefix+'Part2Source')?.value||'driver';return {cash:(s1==='cashbox'?a:0)+(s2==='cashbox'?b:0),driver:(s1==='driver'?a:0)+(s2==='driver'?b:0)}}
+function validateMixed(source,total,cashId,driverId,label){if(source!=='mixed'){if(source==='cashbox')return {cash:total,driver:0,debt:0};if(source==='debt')return {cash:0,driver:0,debt:total};return {cash:0,driver:total,debt:0}}let a=toRial($(cashId).value),b=toRial($(driverId).value);if(a+b!==total){alert('مجموع دو بخش منبع تأمین برای '+label+' باید دقیقاً برابر مبلغ '+label+' باشد.');return null}const prefix=cashId.startsWith('purchase')?'purchase':'freight';const s1=$(prefix+'Part1Source')?.value||'cashbox',s2=$(prefix+'Part2Source')?.value||'driver';return {cash:(s1==='cashbox'?a:0)+(s2==='cashbox'?b:0),driver:(s1==='driver'?a:0)+(s2==='driver'?b:0),debt:(s1==='debt'?a:0)+(s2==='debt'?b:0)}}
 function selectedPurchaseFundUses(){const box=$('purchaseFundOptions');if(!box)return [];return [...box.querySelectorAll('[data-purchase-fund-amount]')].filter(inp=>!inp.disabled).map(inp=>({fundId:String(inp.dataset.purchaseFundAmount),amount:toRial(inp.value)})).filter(x=>x.amount>0)}
 function renderPurchaseFundOptions(){syncDriverSourceAvailability();const box=$('purchaseFundOptions');if(!box)return;if(!canUseFunds()){box.innerHTML='<div class="fundMeta">دسترسی استفاده از واریزی‌های صندوق برای این نقش فعال نیست.</div>';updatePurchaseFundTotal();return}const ownMap=new Map();if(editingId!==undefined&&editingId!==null){const ownTx=(Array.isArray(txs)?txs:[]).find(t=>String(t.id)===String(editingId));(Array.isArray(ownTx&&ownTx.driverFundUses)?ownTx.driverFundUses:[]).filter(u=>u&&!u.basket).forEach(u=>{const k=String(u.fundId);ownMap.set(k,(ownMap.get(k)||0)+Math.max(0,Number(u.amount)||0))})}const arr=driverFunds.filter(fundSelectableForPurchase);box.innerHTML=arr.length?arr.slice().reverse().map(f=>{const own=ownMap.get(String(f.id))||0;const maxAvail=fundAvailable(f)+own;return `<div class="purchaseFundRow"><div class="purchaseFundInfo" title="${esc(f.desc||'واریزی کارت رانندگان')}" ><span class="purchaseFundDriver">${esc(f.desc||'واریزی کارت رانندگان')}</span><span class="purchaseFundBalance">مانده: ${money(maxAvail)} ریال</span></div><input class="finput moneyInput" inputmode="numeric" data-purchase-fund-amount="${esc(f.id)}" data-fund-max="${moneyInputValue(maxAvail)}" value="${own?fa(moneyInputValue(own)):''}" placeholder="مبلغ مصرف" aria-label="مبلغ مصرف از ${esc(f.desc||'واریزی')}"></div>`}).join(''):'<div class="fundMeta">واریزی دارای ماندهٔ قابل استفاده وجود ندارد؛ واریزی‌های تسویه‌شده یا برگشت‌خورده نمایش داده نمی‌شوند.</div>';box.querySelectorAll('.moneyInput').forEach(el=>{el.addEventListener('input',()=>{const max=Number(el.dataset.fundMax)||0;if(num(el.value)>max){el.value=String(max);alert('مبلغ مصرف نمی‌تواند از ماندهٔ قابل استفاده بیشتر باشد.')}updatePurchaseFundTotal()});});updatePurchaseFundTotal()}
 function purchaseBasketToggleOn(){const t=$('purchaseBasketToggle');return !!(t&&t.checked)}
@@ -5299,7 +5304,7 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
  var PAT_ORDER=['rings','glow','hairline','arc','dots'];
  var PAT_LABEL={rings:'حلقه‌ای',glow:'درخشش',hairline:'خط مویی',arc:'کمان',dots:'نقطه‌ای'};
  var TYPE_PALETTE=[['#2f6f9e','#5e9bc6'],['#35795f','#63ab8e'],['#5b4880','#9280bb'],['#9a5a6b','#cb8a9b'],['#556b82','#8aa1b9'],['#8a7050','#c0a479']];
- var ROW_LABEL={purchase:'خرید',deposit:'واریزی',withdraw:'برداشت',return:'مرجوعی',adjust:'ماندهٔ اولیه'};
+ var ROW_LABEL={purchase:'خرید',deposit:'واریزی',withdraw:'برداشت',return:'مرجوعی',debtOffset:'تسویه بدهی',adjust:'ماندهٔ اولیه'};
  var DEFAULT_TYPES=['تأمین‌کننده','مشتری','همکار','سایر'];
 
  var pplFilter={}, pplSort='debt', pplSearchText='', pplOpenPop='';
@@ -5326,6 +5331,7 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
     قرارداد علامت: مثبت = ما به شخص بدهکاریم (او بستانکار است) · منفی = شخص به ما بدهکار است (طلب ما) · صفر = تسویه */
  function pplKind(x){
   if(!x)return 'purchase';
+   if(x.__debtOffset)return 'debtOffset';
   if(x.isReturn)return 'return';
   if(isWithdrawTx(x))return 'withdraw';
   if(Number(x.deposit)>0)return 'deposit';
@@ -5344,19 +5350,22 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
   var d=Math.max(0,gross-disc);
   var cash=Math.max(0,Number(x.purchaseCash)||0);
   var driver=Math.max(0,Number(x.purchaseDriver)||0);
-  var paid=Math.min(d,cash+driver);
+  var paid=Math.min(d,cash+driver+txDebtTotal(x));
   if(x.officialInvoice)paid=d;
   return {gross:gross,discount:disc,d:d,paid:paid};
  }
  function pplCompute(p,overrideTxs){
-  var all=(overrideTxs||txs).filter(function(x){return String((x&&x.personId)||'')===String(p.id)});
+  var _src=(overrideTxs||txs);
+   var all=_src.filter(function(x){return String((x&&x.personId)||'')===String(p.id)});
+   var _offs=[];_src.forEach(function(x){if(!x)return;var _oa=Array.isArray(x.debtOffsets)?x.debtOffsets:[];_oa.forEach(function(o,i){if(!o||String(o.personId||'')!==String(p.id))return;var _am=Math.max(0,Number(o.amount)||0);if(_am<=0.000001)return;_offs.push({__debtOffset:true,id:'dO'+String(x.id)+'_'+i,date:String(x.date||''),desc:'تسویه بدهی از طریق خرید: '+String(x.desc||''),sourceTxId:x.id,amount:_am})})});
+   all=all.concat(_offs);
   all.sort(function(a,b){var da=String(a.date||''),db=String(b.date||'');if(da!==db)return da<db?-1:1;return (Number(a.id)||0)-(Number(b.id)||0)});
   var opening=Number(p.opening)||0;
   var credits=opening<0?-opening:0;
   var obligations=[];
   if(opening>0)obligations.push({kind:'opening',refId:null,amount:opening,remaining:opening,date:''});
   var rows=[],running=opening,purchaseState={};
-  var totals={purchase:0,withdraw:0,deposit:0,return:0};
+  var totals={purchase:0,withdraw:0,deposit:0,return:0,debtOffset:0};
   all.forEach(function(x){
    var kind=pplKind(x);
    var row={t:kind,date:x.date||'',desc:x.desc||ROW_LABEL[kind]||'',delta:0,run:running,row:x,ps:null,allocations:[],over:0,offset:0};
@@ -5385,6 +5394,13 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
     }
     row.allocations=allocs;
     if(left>0.000001){credits+=left;row.over=left}
+   }else if(kind==='debtOffset'){
+    var a3=Math.max(0,Number(x.amount)||0);
+    totals.debtOffset+=a3;
+    row.amount=a3;row.delta=a3;running+=a3;
+    var left3=a3;
+    if(credits>0.000001){var take3=Math.min(credits,left3);credits-=take3;left3-=take3;row.offset=take3}
+    if(left3>0.000001)obligations.push({kind:'debtOffset',refId:x.sourceTxId||x.id,amount:left3,remaining:left3,date:x.date||''});
    }else if(kind==='deposit'){
     var a2=pplTxAmount(x);
     totals.deposit+=a2;
@@ -5472,7 +5488,8 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
    deposit:'<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>',
    withdraw:'<svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>',
    return:'<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
-   adjust:'<svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M12 4v16"/></svg>'
+   adjust:'<svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M12 4v16"/></svg>',
+   debtOffset:'<svg viewBox="0 0 24 24"><path d="M4 12h13"/><path d="m13 6 6 6-6 6"/></svg>'
   };
   return s[t]||s.purchase;
  }
@@ -5498,7 +5515,7 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
    }else if(r.t==='deposit'){
     sub+=' · '+esc(sourceText(r.row.depositType||'cashbox'));
    }
-   if(r.t==='withdraw'||r.t==='return'){
+   if(r.t==='withdraw'||r.t==='return'||r.t==='debtOffset'){
     if(r.allocations&&r.allocations.length)sub+=' · تسویه از: '+r.allocations.map(function(a){return (a.kind==='purchase'?'خرید':(a.kind==='opening'?'ماندهٔ اولیه':'واریزی'))+' '+money(a.amount)}).join(' · ');
     if(r.over>0.000001)sub+=' · مازاد (طلب ما): '+money(r.over);
    }else if(r.t==='deposit'){
@@ -5912,6 +5929,7 @@ editTx=function(id){v253EditPoolUsed=0;const r=_v253OrigEditTx.apply(this,argume
  pplRefreshPersonSelects();
  try{var __np=document.querySelector('.nav button[data-go="people"]'),__nm=document.querySelector('.nav button[data-go="manage"]');if(__np&&__nm)__nm.parentNode.insertBefore(__np,__nm);}catch(_){}
  try{pplRenderAll()}catch(_){}
+ window.__samanPplApi={arr:pplArr,byId:pplById,balance:pplBalance,compute:pplCompute,render:pplRenderAll,refresh:function(){try{pplRenderAll();var _sh=$('pplLedgerSheet');if(_sh&&!_sh.classList.contains('hidden'))pplRenderLedgerRows()}catch(_){}}};
 })();
 
 /* ================= v257: «تعهد فردا» در ثبت برداشت (مانند خرید) + بازطراحی کارت درخواست برگشتی به بازرگانی ================= */
@@ -6792,6 +6810,167 @@ function v280boot(){
 }
 v280boot();
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',v280boot,{once:true});
+})();
+
+/* ===================== v283 — پرداخت خرید از بدهی اشخاص بدهکار ===================== */
+function txDebtTotal(x){var a=x&&x.debtOffsets;if(!Array.isArray(a))return 0;var s=0;for(var i=0;i<a.length;i++)s+=Math.max(0,Number(a[i]&&a[i].amount)||0);return s}
+(function(){
+ 'use strict';
+ var DEBT='debt';
+ function el(id){return document.getElementById(id)}
+ function pplApi(){return window.__samanPplApi||null}
+ function pplReady(){var a=pplApi();return !!(a&&typeof a.balance==='function'&&typeof a.arr==='function')}
+ function ensureOption(sel){if(!sel)return;for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===DEBT)return}var o=document.createElement('option');o.value=DEBT;o.textContent='بدهی اشخاص';sel.appendChild(o)}
+ function officialOn(){var c=el('txOfficialInvoice');return !!(c&&c.checked)}
+ function psv(id){var s=el(id);return s?s.value:''}
+ function anyDebt(){return psv('purchaseSource')===DEBT||psv('purchasePart1Source')===DEBT||psv('purchasePart2Source')===DEBT}
+ function editingTx(){if(editingId===undefined||editingId===null)return null;return txs.find(function(z){return String(z.id)===String(editingId)})||null}
+ function personDebtCap(pid){
+  if(!pplReady())return 0;
+  var a=pplApi(),p=a.byId?a.byId(pid):null;if(!p)return 0;
+  var bal=0;try{bal=Number(a.balance(p))||0}catch(_){return 0}
+  var cap=bal<-0.000001?(-bal):0;
+  var t=editingTx();
+  if(t&&Array.isArray(t.debtOffsets)){t.debtOffsets.forEach(function(o){if(String(o&&o.personId)===String(pid))cap+=Math.max(0,Number(o.amount)||0)})}
+  return Math.max(0,Math.round(cap));
+ }
+ function selectedUses(){
+  var wrap=el('purchaseDebtOptions');if(!wrap)return [];
+  var out=[];
+  Array.prototype.forEach.call(wrap.querySelectorAll('[data-purchase-debt-amount]'),function(inp){
+   var pid=String(inp.getAttribute('data-purchase-debt-amount'));
+   var amt=toRial(inp.value);
+   if(amt>0){var p=(pplReady()&&pplApi().byId)?pplApi().byId(pid):null;out.push({personId:pid,personName:p?String(p.name||''):'',amount:Math.round(amt)})}
+  });
+  return out;
+ }
+ function usesTotal(){return selectedUses().reduce(function(a,x){return a+x.amount},0)}
+ function updateTotal(){var t=el('purchaseDebtTotal');if(t)t.textContent='جمع پرداخت از بدهی: '+money(usesTotal())+' '+currencyUnit()}
+ function renderOptions(){
+  var wrap=el('purchaseDebtOptions');if(!wrap)return;
+  var existing={};
+  if(wrap.getAttribute('data-rendered')==='1'){
+   Array.prototype.forEach.call(wrap.querySelectorAll('[data-purchase-debt-amount]'),function(inp){existing[String(inp.getAttribute('data-purchase-debt-amount'))]=toRial(inp.value)});
+  }else{
+   var t=editingTx();
+   if(t&&Array.isArray(t.debtOffsets))t.debtOffsets.forEach(function(o){existing[String(o.personId)]=Math.max(0,Number(o.amount)||0)});
+  }
+  var list=[];
+  if(pplReady()){var a=pplApi();list=a.arr().filter(function(p){return Number(a.balance(p))<-0.000001})}
+  Object.keys(existing).forEach(function(pid){if(!list.some(function(p){return String(p.id)===String(pid)})){var p=(pplReady()&&pplApi().byId)?pplApi().byId(pid):null;if(p)list.push(p)}});
+  if(!list.length){wrap.innerHTML='<div class="fundMeta">شخص بدهکاری برای انتخاب وجود ندارد.</div>';wrap.setAttribute('data-rendered','1');updateTotal();return}
+  wrap.innerHTML=list.map(function(p){
+   var pid=String(p.id),cap=personDebtCap(pid),own=existing[pid];
+   var val=(own!=null)?Math.max(0,(cap>0?Math.min(own,cap):own)):0;
+   return '<div class="purchaseFundRow"><div class="purchaseFundInfo" title="'+esc(p.name||'')+'"><span class="purchaseFundDriver">'+esc(p.name||'بدون نام')+(p.type?(' · '+esc(p.type)):'')+'</span><span class="purchaseFundBalance">بدهی: '+money(cap)+' ریال</span></div><input class="finput moneyInput" inputmode="numeric" data-purchase-debt-amount="'+esc(pid)+'" data-debt-max="'+moneyInputValue(cap)+'" value="'+(val?fa(moneyInputValue(val)):'')+'" placeholder="مبلغ" aria-label="پرداخت از بدهی '+esc(p.name||'')+'"></div>';
+  }).join('');
+  wrap.setAttribute('data-rendered','1');
+  Array.prototype.forEach.call(wrap.querySelectorAll('.moneyInput'),function(inp){
+   inp.addEventListener('input',function(){var max=Number(inp.getAttribute('data-debt-max'))||0;if(num(inp.value)>max){inp.value=String(max);alert('مبلغ نمی‌تواند از بدهی این شخص بیشتر باشد.')}try{formatMoneyInput(inp)}catch(_){}updateTotal()});
+   inp.addEventListener('change',updateTotal);
+  });
+  updateTotal();
+ }
+ function sync(){
+  ensureOption(el('purchaseSource'));ensureOption(el('purchasePart1Source'));ensureOption(el('purchasePart2Source'));
+  var box=el('purchaseDebtSourceBox');if(!box)return;
+  var on=anyDebt()&&!officialOn();
+  box.classList.toggle('hidden',!on);
+  if(on)renderOptions();
+ }
+ function clearPanel(){var wrap=el('purchaseDebtOptions');if(wrap){wrap.innerHTML='';wrap.removeAttribute('data-rendered')}updateTotal()}
+ function expectedInfo(){
+  var src=psv('purchaseSource');
+  var p=toRial(el('txPurchase')?el('txPurchase').value:'');
+  var poolAmt=(typeof v253ActivePurchasePoolAmount==='function')?v253ActivePurchasePoolAmount():0;
+  if(src===DEBT)return {want:true,expected:p,mixed:'',other:'',pool:poolAmt};
+  if(src==='mixed'){
+   var s1=psv('purchasePart1Source'),s2=psv('purchasePart2Source');
+   if(s1===DEBT||s2===DEBT){
+    if(s1===DEBT&&s2===DEBT)return {error:'در حالت ترکیبی فقط یک بخش می‌تواند «بدهی اشخاص» باشد.'};
+    var part=s1===DEBT?'part1':'part2';
+    var other=s1===DEBT?s2:s1;
+    var fid=s1===DEBT?'purchaseCash':'purchaseDriver';
+    var amt=toRial(el(fid)?el(fid).value:'');
+    return {want:true,expected:amt,mixed:part,other:other,pool:poolAmt};
+   }
+  }
+  return {want:false,expected:0,mixed:'',other:'',pool:0};
+ }
+ function guard(){
+  if(typeof mode==='undefined'||mode!=='purchase')return {ok:true,want:false};
+  if(officialOn()||driverEditLock)return {ok:true,want:false};
+  var info=expectedInfo();
+  if(info.error){alert(info.error);return {ok:false}}
+  if(!info.want)return {ok:true,want:false};
+  if(!(info.expected>0))return {ok:true,want:false};
+  if(info.pool>0){alert('امکان ترکیب «سبد تخفیفات» با «پرداخت از بدهی اشخاص» نیست؛ مبلغ سبد را صفر کن.');return {ok:false}}
+  if(personPurchaseFormOn()){alert('برای پرداخت از بدهی اشخاص، فیلد «شخص» خرید باید خالی باشد.');return {ok:false}}
+  if(purchaseBasketToggleOn()){alert('برای پرداخت از بدهی اشخاص، گزینهٔ «تعهد روزهای بعد» را خاموش کن.');return {ok:false}}
+  if(info.mixed&&info.other==='driver'){alert('در حالت ترکیبی، اگر یک بخش «بدهی اشخاص» است، بخش دیگر باید «تنخواه» باشد.');return {ok:false}}
+  var fundTotal=0;try{fundTotal=selectedPurchaseFundUses().reduce(function(a,x){return a+Math.max(0,Number(x.amount)||0)},0)}catch(_){}
+  if(fundTotal>0.000001){alert('برای پرداخت از بدهی اشخاص، مصرف «واریزی‌های صندوق» را صفر کن.');return {ok:false}}
+  var uses=selectedUses(),tot=uses.reduce(function(a,x){return a+x.amount},0);
+  if(!uses.length){alert('برای پرداخت از بدهی، حداقل یک شخص بدهکار را انتخاب کن.');return {ok:false}}
+  if(Math.abs(tot-info.expected)>0.5){alert('جمع مبالغ «بدهی اشخاص» باید دقیقاً برابر '+money(info.expected)+' '+currencyUnit()+' باشد (اکنون '+money(tot)+').');return {ok:false}}
+  for(var i=0;i<uses.length;i++){var cap=personDebtCap(uses[i].personId);if(uses[i].amount>cap+0.5){alert('مبلغ پرداخت از بدهی «'+(uses[i].personName||'')+'» از بدهی فعلی او ('+money(cap)+' '+currencyUnit()+') بیشتر است.');return {ok:false}}}
+  return {ok:true,want:true,mixed:info.mixed,uses:uses};
+ }
+ function attachAfterSave(beforeLen,editId,beforeRef,res){
+  var target=null;
+  if(editId!==undefined&&editId!==null){var t=txs.find(function(z){return String(z.id)===String(editId)});if(t&&t!==beforeRef)target=t}
+  else if(txs.length>beforeLen)target=txs[txs.length-1];
+  if(!target||target.deposit||isWithdrawTx(target))return false;
+  target.debtOffsets=(res.uses||[]).filter(function(u){return u.amount>0});
+  if(res.mixed)target.debtMixedPart=res.mixed;else delete target.debtMixedPart;
+  try{save(TXK,txs)}catch(_){}
+  try{renderAll()}catch(_){}
+  try{if(window.__samanPplApi&&typeof window.__samanPplApi.refresh==='function')window.__samanPplApi.refresh()}catch(_){}
+  return true;
+ }
+ var _origSave=el('saveBtn')?el('saveBtn').onclick:null;
+ if(el('saveBtn'))el('saveBtn').onclick=function(){
+  var res={ok:true,want:false};
+  try{res=guard()}catch(e){console.warn('v283 guard failed',e);res={ok:true,want:false}}
+  if(!res.ok)return;
+  var beforeLen=txs.length,editId=(editingId===undefined?null:editingId),beforeRef=(editId!==null)?(txs.find(function(z){return String(z.id)===String(editId)})||null):null;
+  var r=_origSave?_origSave.apply(this,arguments):undefined;
+  var saved=false;
+  try{if(res.want)saved=attachAfterSave(beforeLen,editId,beforeRef,res)}catch(e){console.warn('v283 attach failed',e)}
+  try{if(saved)clearPanel();sync()}catch(_){}
+  return r;
+ };
+ var _origReset=resetForm;
+ resetForm=function(){var r=_origReset.apply(this,arguments);try{clearPanel();sync()}catch(_){}return r};
+ var _origEdit=editTx;
+ editTx=function(id){
+  var r=_origEdit.apply(this,arguments);
+  try{
+   ensureOption(el('purchaseSource'));ensureOption(el('purchasePart1Source'));ensureOption(el('purchasePart2Source'));
+   var x=(Array.isArray(txs)?txs:[]).find(function(z){return String(z.id)===String(id)});
+   if(x&&!x.deposit&&!isWithdrawTx(x)&&Array.isArray(x.debtOffsets)&&x.debtOffsets.length&&x.purchaseSource==='mixed'&&x.debtMixedPart){
+    var debtSum=txDebtTotal(x),purchase=Math.max(0,Number(x.purchase)||0),rest=Math.max(0,purchase-debtSum);
+    if(x.debtMixedPart==='part1'){if(el('purchaseCash'))el('purchaseCash').value=debtSum?money(debtSum):'';if(el('purchasePart1Source'))el('purchasePart1Source').value='debt';if(el('purchaseDriver'))el('purchaseDriver').value=rest?money(rest):'';if(el('purchasePart2Source'))el('purchasePart2Source').value='cashbox'}
+    else{if(el('purchaseDriver'))el('purchaseDriver').value=debtSum?money(debtSum):'';if(el('purchasePart2Source'))el('purchasePart2Source').value='debt';if(el('purchaseCash'))el('purchaseCash').value=rest?money(rest):'';if(el('purchasePart1Source'))el('purchasePart1Source').value='cashbox'}
+   }
+   var wrap=el('purchaseDebtOptions');if(wrap)wrap.removeAttribute('data-rendered');
+   sync();
+  }catch(e){console.warn('v283 edit prefill failed',e)}
+  return r;
+ };
+ var _origDetail=sourceDetailHtml;
+ sourceDetailHtml=function(x){
+  var h=_origDetail.apply(this,arguments);
+  try{
+   if(x&&!x.deposit&&!isWithdrawTx(x)&&!x.officialInvoice){
+    var offs=Array.isArray(x.debtOffsets)?x.debtOffsets.filter(function(o){return Number(o&&o.amount)>0}):[];
+    if(offs.length){var block='<div><span>پرداخت از بدهی اشخاص</span><b>'+offs.map(function(o){return esc(String(o.personName||'')+' · '+money(Number(o.amount)||0)+' ریال')}).join('<br>')+'</b><small>با این مقدار، بدهی این اشخاص کاهش یافته است.</small></div>';var idx=h.lastIndexOf('</div>');if(idx>=0)h=h.slice(0,idx)+block+h.slice(idx)}
+   }
+  }catch(_){}
+  return h;
+ };
+ ['purchaseSource','purchasePart1Source','purchasePart2Source','txOfficialInvoice'].forEach(function(id){var e=el(id);if(e){e.addEventListener('change',function(){try{sync()}catch(_){}});e.addEventListener('input',function(){try{sync()}catch(_){}})}});
+ try{sync()}catch(_){}
 })();
 
 boot();
