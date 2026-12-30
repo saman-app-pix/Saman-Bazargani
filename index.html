@@ -6996,7 +6996,7 @@ function txDebtTotal(x){var a=x&&x.debtOffsets;if(!Array.isArray(a))return 0;var
  try{sync()}catch(_){}
 })();
 
-/* ===================== v284 — گزارش‌گیری واریزی‌های کارت رانندگان ===================== */
+/* ===================== v285 — گزارش‌گیری واریزی‌های کارت رانندگان ===================== */
 var FUND_REPORT_KIND_LABEL={purchase:'خرید',withdraw:'برداشت',cashbox:'تنخواه',return:'برگشت به صندوق'};
 function fundReportEvents(){var out=[];(Array.isArray(driverFunds)?driverFunds:[]).forEach(function(f){if(!f)return;var name=String(f.desc||'واریزی کارت رانندگان'),ref=String(f.ref||'');(Array.isArray(f.allocations)?f.allocations:[]).forEach(function(a){if(!a)return;var amt=Math.max(0,Number(a.amount)||0);if(amt<=0)return;var kind=String(a.kind||'purchase');if(kind!=='purchase'&&kind!=='withdraw'&&kind!=='cashbox')kind='purchase';out.push({date:String(a.date||f.date||''),kind:kind,name:name,ref:ref,amount:amt})});var ret=fundReturned(f);if(ret>0)out.push({date:String(f.returnedAt||f.date||''),kind:'return',name:name,ref:ref,amount:ret})});return out}
 function fundReportChecked(){var o={};['purchase','withdraw','cashbox','return'].forEach(function(k){var c=document.querySelector('[data-fund-report-kind="'+k+'"]');o[k]=!c||!!c.checked});return o}
