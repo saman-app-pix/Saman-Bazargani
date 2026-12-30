@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#ffffff" name="theme-color"/>
-<meta name="saman-build" content="v287"/>
+<meta name="saman-build" content="v288"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; connect-src 'self' https://eiobajtihwxdlfxufmbg.supabase.co wss://eiobajtihwxdlfxufmbg.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
@@ -530,7 +530,7 @@ textarea{min-height:64px}
 #pageWarehouse .warehouseBatchTools>button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:34px!important;height:auto!important;margin:0!important;padding:5px 3px!important;border-radius:8px!important;font-family:inherit!important;font-size:clamp(9px,2.45vw,11px)!important;font-weight:600!important;line-height:1.3!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;box-sizing:border-box!important}
 @media(max-width:360px){#pageWarehouse .warehouseSection>.listTabs>button{font-size:11px!important;padding:5px 3px!important}#pageWarehouse .warehouseBatchTools{gap:4px!important;padding:4px!important}#pageWarehouse .warehouseBatchTools>button{font-size:9px!important;padding:4px 2px!important;min-height:34px!important}}
 </style>
-<meta name="saman-build" content="v287">
+<meta name="saman-build" content="v288">
 
 <style id="v213-fund-transfer-split">
 .fundActOverlay,.fundPickerOverlay{position:fixed;inset:0;z-index:100520;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(15,28,45,.48);backdrop-filter:blur(2px)}
@@ -7095,17 +7095,33 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
    if(api&&typeof api.arr==='function'&&typeof api.compute==='function'){
     api.arr().forEach(function(p){
      var c;try{c=api.compute(p)}catch(_e){return}
+     var lots=[];
      ((c&&c.rows)||[]).forEach(function(r){
-      if(!r||r.t!=='withdraw')return;
-      var hit=false;
-      (Array.isArray(r.allocations)?r.allocations:[]).forEach(function(a){
-       if(!a||a.kind!=='purchase'||!a.refId)return;
-       var key=String(a.refId);if(!map[key])map[key]=[];
-       map[key].push({amount:Math.max(0,Number(a.amount)||0),date:r.date||'',person:(p&&p.name)||''});
-       hit=true;
-      });
-      if(hit&&r.row)used[String(r.row.id)]=true;
+      if(!r)return;
+      if(r.t==='withdraw'||r.t==='return'){
+       var hit=false;
+       (Array.isArray(r.allocations)?r.allocations:[]).forEach(function(a){
+        if(!a||a.kind!=='purchase'||!a.refId)return;
+        var key=String(a.refId);if(!map[key])map[key]=[];
+        map[key].push({amount:Math.max(0,Number(a.amount)||0),date:r.date||'',person:(p&&p.name)||''});
+        hit=true;
+       });
+       if(hit&&r.row)used[String(r.row.id)]=true;
+       var over=Number(r.over)||0;
+       if(over>0.000001&&r.row)lots.push({id:String(r.row.id),left:over,byPurchase:false});
+       return;
+      }
+      var off=Number(r.offset)||0;
+      if(!(off>0.000001))return;
+      var byPurchase=(r.t==='purchase');
+      for(var i=0;i<lots.length&&off>0.000001;i++){
+       var take=Math.min(lots[i].left,off);
+       if(!(take>0.000001))continue;
+       lots[i].left-=take;off-=take;
+       if(byPurchase)lots[i].byPurchase=true;
+      }
      });
+     for(var k=0;k<lots.length;k++){if(lots[k].byPurchase)used[lots[k].id]=true}
     });
    }
   }catch(_e){}
@@ -7314,11 +7330,17 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
   opts.forEach(function(o){var op=document.createElement('option');op.value=o.v;op.textContent=o.t;sel.appendChild(op)});
   sel.value=opts.some(function(o){return o.v===cur})?cur:'';
  }
+ function syncModeSwitch(){
+  var sw=$('ledgerModeSwitch');if(!sw)return;
+  Array.prototype.forEach.call(sw.querySelectorAll('button[data-mode]'),function(b){
+   b.classList.toggle('on',(b.getAttribute('data-mode')==='agg')===aggMode);
+  });
+ }
  function setAgg(v){
   aggMode=!!v;
   try{localStorage.setItem(AGG_KEY,aggMode?'1':'0')}catch(_e){}
   applyTypeOptions();
-  var b=$('ledgerAggToggle');if(b)b.classList.toggle('active',aggMode);
+  syncModeSwitch();
   openLedgerTxs.clear();
   try{renderLedger()}catch(_e){}
  }
@@ -7327,7 +7349,13 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  renderLedger=function(){if(aggMode){try{renderAggregated();return}catch(_e){console.warn('agg ledger render failed',_e)}}return _origRenderLedger.apply(this,arguments)};
 
  var style=document.createElement('style');style.id='v287-ledger-agg-style';
- style.textContent='#ledgerAggToggle.active{background:#e8f3fb;color:#176087;border-color:#bcd9ee}'
+ style.textContent='#ledgerModeSwitch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #dce5eb;border-radius:13px;background:#eef2f6}'
+  +'#ledgerModeSwitch button{border:0;background:transparent;color:#64727d;font:inherit;font-size:11px;font-weight:800;line-height:1;padding:7px 13px;border-radius:10px;cursor:pointer;transition:background .15s ease,color .15s ease}'
+  +'#ledgerModeSwitch button.on{background:#176087;color:#fff}'
+  +'#ledgerFilters .toolbar{grid-template-columns:1fr!important}'
+  +'#ledgerFilters .toolbar input:first-child{grid-column:auto!important}'
+  +'#ledgerFilters .ledgerFilterActions{display:grid;grid-template-columns:1fr 1fr;gap:7px}'
+  +'#ledgerFilters .ledgerFilterActions input{width:100%;min-width:0}'
   +'#ledger .aggDepList{margin-top:6px;border:1px solid #e0e8ed;border-radius:12px;background:#fff;overflow:hidden}'
   +'#ledger .aggDepListTitle{display:block;font-size:10px;font-weight:700;color:#7b8794;padding:7px 10px;background:#f6f9fb;border-bottom:1px solid #eceff2}'
   +'#ledger .aggDepItem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}'
@@ -7342,25 +7370,28 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  document.head.appendChild(style);
 
  var searchBtn=$('toggleLedgerSearch');
- if(searchBtn&&searchBtn.parentNode&&!$('ledgerAggToggle')){
-  var ab=document.createElement('button');
-  ab.type='button';ab.id='ledgerAggToggle';ab.className='searchToggle';
-  ab.setAttribute('aria-label','نمایش تجمیعی گردش حساب');
-  ab.title='نمایش تجمیعی (خرید و واریزی رانندگان)';
-  ab.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h10"/><path d="M4 17h13"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>';
-  ab.onclick=function(){setAgg(!aggMode)};
-  searchBtn.parentNode.insertBefore(ab,searchBtn.nextSibling);
+ if(searchBtn&&searchBtn.parentNode&&!$('ledgerModeSwitch')){
+  var sw=document.createElement('div');
+  sw.id='ledgerModeSwitch';sw.className='ledgerModeSwitch';
+  sw.setAttribute('role','group');sw.setAttribute('aria-label','حالت نمایش گردش حساب');
+  sw.innerHTML='<button type="button" data-mode="agg">کلی</button><button type="button" data-mode="detail">ریز</button>';
+  sw.onclick=function(e){var b=(e.target&&e.target.closest)?e.target.closest('button[data-mode]'):null;if(!b)return;setAgg(b.getAttribute('data-mode')==='agg')};
+  searchBtn.parentNode.insertBefore(sw,searchBtn.nextSibling);
  }
- var tb=document.querySelector('#ledgerFilters .toolbar');
- if(tb&&!$('ledgerExcelBtn')){
+ var fr=document.querySelector('#ledgerFilters .filterRow');
+ if(fr&&fr.parentNode&&!$('ledgerFilterActions')){
+  var acts=document.createElement('div');
+  acts.id='ledgerFilterActions';acts.className='ledgerFilterActions';
+  var rb=$('resetFilters');if(rb){rb.className='outline';acts.appendChild(rb)}
   var xb=document.createElement('input');
   xb.type='button';xb.id='ledgerExcelBtn';xb.value='دریافت اکسل';xb.className='outline';
   xb.onclick=exportLedgerExcel;
-  tb.appendChild(xb);
+  acts.appendChild(xb);
+  fr.parentNode.insertBefore(acts,fr.nextSibling);
  }
 
  applyTypeOptions();
- var _ab=$('ledgerAggToggle');if(_ab)_ab.classList.toggle('active',aggMode);
+ syncModeSwitch();
  ['searchBox','amountFilter','dateFrom','dateTo','typeFilter'].forEach(function(id){var el=$(id);if(el){el.oninput=renderLedger;el.onchange=renderLedger}});
 })();
 
