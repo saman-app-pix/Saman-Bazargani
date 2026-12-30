@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saman-bazargani-v292';
+const CACHE_NAME = 'saman-bazargani-v293';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,7 +30,8 @@ const APP_SHELL = [
   './icons/icon-180.png',
   './icons/logo-login.png'
 ];
-self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())); });
+const SHELL_REQUESTS = () => APP_SHELL.map(u => new Request(new URL(u, self.location.href).href, { cache: 'reload' }));
+self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_REQUESTS())).then(() => self.skipWaiting())); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', event => {
   const req = event.request;
@@ -38,7 +39,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).then(res => {
+    event.respondWith(fetch(req, { cache: 'reload' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
       return res;

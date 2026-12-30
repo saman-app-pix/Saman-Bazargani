@@ -458,6 +458,6 @@ function xlsxBytes(sheets){
  return zipStore(files);
 }
 
-global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v292'};
+global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v293'};
 
 })(typeof window!=='undefined'?window:this);

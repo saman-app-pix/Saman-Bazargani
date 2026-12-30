@@ -5548,7 +5548,7 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  ['searchBox','amountFilter','dateFrom','dateTo','typeFilter'].forEach(function(id){var el=$(id);if(el){el.oninput=renderLedger;el.onchange=renderLedger}});
 })();
 
-/* ================= v292: دستیار هوشمند — مغایرت‌گیری گردش حساب ================= */
+/* ================= v293: دستیار هوشمند — مغایرت‌گیری گردش حساب ================= */
 (function(){
  'use strict';
  var R=window.__samanRecon;
