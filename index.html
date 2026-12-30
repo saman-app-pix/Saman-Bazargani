@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#ffffff" name="theme-color"/>
-<meta name="saman-build" content="v290"/>
+<meta name="saman-build" content="v291"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; connect-src 'self' https://eiobajtihwxdlfxufmbg.supabase.co wss://eiobajtihwxdlfxufmbg.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://eiobajtihwxdlfxufmbg.supabase.co" crossorigin/>
 <link rel="dns-prefetch" href="https://eiobajtihwxdlfxufmbg.supabase.co"/>
 <title>اپلیکیشن بازرگانی سامان</title>
-<link rel="stylesheet" href="./styles/app.css"/>
+<link rel="preload" as="font" type="font/ttf" href="./fonts/app-arabic-400.ttf" crossorigin/><link rel="preload" as="font" type="font/ttf" href="./fonts/app-arabic-700.ttf" crossorigin/><link rel="stylesheet" href="./styles/app.css"/>
 <link rel="stylesheet" href="./styles/v290.css"/>
 
 
@@ -41,7 +41,7 @@
 
 
 
-<meta name="saman-build" content="v290">
+<meta name="saman-build" content="v291">
 
 
 
@@ -631,9 +631,9 @@
 <script src="./app/auto-update.js"></script>
 
 
-<div id="samanInstallBanner" dir="rtl" style="display:none;position:fixed;z-index:30050;top:8px;left:10px;right:10px;padding:10px 12px;border-radius:14px;background:#123f5c;color:#fff;box-shadow:0 6px 24px #0003;font:12px/1.7 Tahoma,Arial,sans-serif;align-items:center;gap:9px">
+<div id="samanInstallBanner" dir="rtl" style="display:none;position:fixed;z-index:30050;top:8px;left:10px;right:10px;padding:10px 12px;border-radius:14px;background:#123f5c;color:#fff;box-shadow:0 6px 24px #0003;font-family:inherit;font-size:12px;line-height:1.7;align-items:center;gap:9px">
  <div style="flex:1;min-width:0"><b style="display:block;font-size:13px">نصب اپ سامان</b><span id="samanInstallHint">برای دسترسی سریع، سامان را به صفحه اصلی اضافه کن.</span></div>
- <button id="samanInstallAction" type="button" style="border:0;border-radius:9px;background:#fff;color:#123f5c;padding:8px 10px;font:700 12px Tahoma,Arial,sans-serif;white-space:nowrap">نصب / افزودن</button>
+ <button id="samanInstallAction" type="button" style="border:0;border-radius:9px;background:#fff;color:#123f5c;padding:8px 10px;font-family:inherit;font-weight:700;font-size:12px;white-space:nowrap">نصب / افزودن</button>
  <button id="samanInstallClose" type="button" aria-label="بستن" style="border:0;background:transparent;color:#fff;font-size:20px;padding:0 3px">×</button>
 </div>
 <script src="./app/pwa-install.js"></script>

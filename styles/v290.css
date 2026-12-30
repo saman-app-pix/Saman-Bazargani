@@ -13,7 +13,7 @@
 
 /* ---------- کلید دستیار (آیکون جرقه) ---------- */
 .aiAssistantBtn{position:relative;overflow:hidden}
-.aiAssistantBtn svg{color:var(--blue,#0f4c75);transition:transform .3s cubic-bezier(.2,.8,.2,1),color .3s ease}
+.aiAssistantBtn svg{color:#fff;transition:transform .3s cubic-bezier(.2,.8,.2,1),color .3s ease}
 .aiAssistantBtn::after{content:"";position:absolute;inset:4px;border-radius:9px;background:radial-gradient(circle at 50% 35%,#f4d98f3d,#0000 70%);pointer-events:none}
 .aiAssistantBtn:hover svg{transform:scale(1.08) rotate(-4deg)}
 .aiAssistantBtn:active svg{transform:scale(.94)}
