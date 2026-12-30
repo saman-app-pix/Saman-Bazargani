@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#ffffff" name="theme-color"/>
-<meta name="saman-build" content="v286"/>
+<meta name="saman-build" content="v287"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; connect-src 'self' https://eiobajtihwxdlfxufmbg.supabase.co wss://eiobajtihwxdlfxufmbg.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
@@ -530,7 +530,7 @@ textarea{min-height:64px}
 #pageWarehouse .warehouseBatchTools>button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:34px!important;height:auto!important;margin:0!important;padding:5px 3px!important;border-radius:8px!important;font-family:inherit!important;font-size:clamp(9px,2.45vw,11px)!important;font-weight:600!important;line-height:1.3!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;box-sizing:border-box!important}
 @media(max-width:360px){#pageWarehouse .warehouseSection>.listTabs>button{font-size:11px!important;padding:5px 3px!important}#pageWarehouse .warehouseBatchTools{gap:4px!important;padding:4px!important}#pageWarehouse .warehouseBatchTools>button{font-size:9px!important;padding:4px 2px!important;min-height:34px!important}}
 </style>
-<meta name="saman-build" content="v286">
+<meta name="saman-build" content="v287">
 
 <style id="v213-fund-transfer-split">
 .fundActOverlay,.fundPickerOverlay{position:fixed;inset:0;z-index:100520;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(15,28,45,.48);backdrop-filter:blur(2px)}
@@ -7022,6 +7022,346 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  var block=document.getElementById('fundReportBlock'),tg=document.getElementById('fundReportToggle');
  if(tg&&block)tg.addEventListener('click',function(){var open=block.classList.toggle('open');tg.setAttribute('aria-expanded',open?'true':'false')});
  renderFundReport();
+})();
+
+/* ================= v287: حالت تجمیعی گردش حساب + خروجی اکسل ================= */
+(function(){
+ var AGG_KEY='saman_ledger_agg_v1';
+ var aggMode=false;
+ try{aggMode=(localStorage.getItem(AGG_KEY)==='1')}catch(_e){}
+ var origTypeOpts=null;
+
+ function lat(v){return String(v==null?'':v).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))})}
+
+ /* ---------- وضعیت واریزی‌های مصرف‌شده ---------- */
+ function fundConsumedStatus(f){
+  var allocs=(Array.isArray(f&&f.allocations)?f.allocations:[]).filter(function(a){return a&&Number(a.amount)>0});
+  if(!allocs.length)return 'مصرف‌شده';
+  function k(a){return String(a.kind||'')}
+  var hasPurchase=allocs.some(function(a){return k(a)==='purchase'});
+  var hasWithdraw=allocs.some(function(a){return k(a)==='withdraw'});
+  var hasCash=allocs.some(function(a){return k(a)==='cashbox'});
+  if(hasCash&&!hasPurchase&&!hasWithdraw)return 'واریز به تنخواه';
+  var parts=[];
+  if(hasPurchase)parts.push('خرید');
+  if(hasWithdraw)parts.push('برداشت');
+  if(hasCash)parts.push('تنخواه');
+  if(!parts.length)return 'مصرف‌شده';
+  return 'مصرف در '+parts.join(' و ');
+ }
+ function depItemName(it){return (it&&it.fund&&it.fund.desc)||'واریزی کارت رانندگان'}
+ function depItemRef(it){return (it&&it.fund&&it.fund.ref)||''}
+ function depItemUsed(it){return it&&it.fund?fundUsed(it.fund):0}
+ function depItemStatus(it){return fundConsumedStatus(it&&it.fund)}
+ function dayTitle(d){return 'واریزی کارت رانندگان'}
+ function dayOverallStatus(d){
+  if(d.closed)return 'بسته‌شده';
+  return 'تعیین‌تکلیف‌شده';
+ }
+ function buildDays(){
+  var map={};
+  function day(dk){if(!map[dk])map[dk]={date:dk,items:[],usedTotal:0,closed:false,hasPerson:false};return map[dk]}
+  (Array.isArray(driverFunds)?driverFunds:[]).forEach(function(f){
+   if(!f)return;var dk=dateKey(f.date);if(!dk)return;
+   var used=fundUsed(f);if(!(used>0))return;
+   var d=day(dk);d.items.push({kind:'fund',fund:f});d.usedTotal+=used;
+  });
+  (Array.isArray(txs)?txs:[]).forEach(function(x){
+   if(!x||!x.deposit)return;if(String(x.depositType||'')!=='person')return;
+   var dk=dateKey(x.date);if(!dk)return;day(dk).hasPerson=true;
+  });
+  Object.keys(map).forEach(function(k){map[k].closed=!!fundDayClosureOf(k)});
+  return map;
+ }
+ /* ---------- واریزی‌های عمومی تنخواه (نقد) ---------- */
+ function buildCashboxDays(){
+  var map={};
+  (Array.isArray(txs)?txs:[]).forEach(function(x){
+   if(!x||!x.deposit)return;
+   if(String(x.depositType||'')!=='cashbox')return;
+   if(x.driverFundId||x.driverFundAllocationId||(Array.isArray(x.driverFundAllocationIds)&&x.driverFundAllocationIds.length)||x.driverFundKind)return;
+   if(x.isReturn||x.notBoughtRefund)return;
+   var dk=dateKey(x.date);if(!dk)return;
+   if(!map[dk])map[dk]={date:dk,items:[],total:0};
+   map[dk].items.push({kind:'tx',tx:x});
+   map[dk].total+=Math.max(0,Number(x.deposit)||0);
+  });
+  return map;
+ }
+ function buildSettlements(){
+  var map={},used={};
+  try{
+   var api=window.__samanPplApi;
+   if(api&&typeof api.arr==='function'&&typeof api.compute==='function'){
+    api.arr().forEach(function(p){
+     var c;try{c=api.compute(p)}catch(_e){return}
+     ((c&&c.rows)||[]).forEach(function(r){
+      if(!r||r.t!=='withdraw')return;
+      var hit=false;
+      (Array.isArray(r.allocations)?r.allocations:[]).forEach(function(a){
+       if(!a||a.kind!=='purchase'||!a.refId)return;
+       var key=String(a.refId);if(!map[key])map[key]=[];
+       map[key].push({amount:Math.max(0,Number(a.amount)||0),date:r.date||'',person:(p&&p.name)||''});
+       hit=true;
+      });
+      if(hit&&r.row)used[String(r.row.id)]=true;
+     });
+    });
+   }
+  }catch(_e){}
+  return {map:map,used:used};
+ }
+ function filters(){return {q:$('searchBox').value.trim(),amount:$('amountFilter').value.trim(),from:dateKey($('dateFrom').value),to:dateKey($('dateTo').value),typ:String($('typeFilter').value||'')}}
+ function dateInRange(dk,f){if(!dk)return true;if(f.from&&dk<f.from)return false;if(f.to&&dk>f.to)return false;return true}
+ function dayMatches(d,f){
+  if(!d.items||!d.items.length)return false;
+  if(!dateInRange(d.date,f))return false;
+  if(f.typ==='purchase')return false;
+  if(f.q){
+   var hay=[d.date,dayTitle(d)].concat(d.items.map(function(it){return depItemName(it)+' '+depItemRef(it)+' '+depItemStatus(it)})).join(' ').toLowerCase();
+   if(hay.indexOf(f.q.toLowerCase())<0)return false;
+  }
+  if(f.amount){var n=num(f.amount);if(!d.items.some(function(it){return Number(depItemUsed(it))===n}))return false}
+  return true;
+ }
+ function cashboxMatches(d,f){
+  if(!d.items||!d.items.length)return false;
+  if(!dateInRange(d.date,f))return false;
+  if(f.typ==='purchase'||f.typ==='withdraw')return false;
+  if(f.q){
+   var hay=['واریزی تنخواه (نقد)',d.date].concat(d.items.map(function(it){return String(it.tx.desc||'')})).join(' ').toLowerCase();
+   if(hay.indexOf(f.q.toLowerCase())<0)return false;
+  }
+  if(f.amount){var n=num(f.amount);if(!d.items.some(function(it){return Number(it.tx.deposit)===n})&&Number(d.total)!==n)return false}
+  return true;
+ }
+
+ /* ---------- رندر ردیف‌ها ---------- */
+ function purchaseSettlementHtml(x,map){
+  if(!x||!x.personId)return '';
+  var list=(map&&map[String(x.id)])||[];
+  if(!list.length)return '';
+  var body=list.map(function(it){return esc((it.date?it.date+' · ':'')+money(it.amount)+' ریال'+(it.person?' · '+esc(it.person):''))}).join('<br>');
+  return '<div class="details driverUseBreakdown"><div><span>تسویهٔ این خرید از پرداختی به شخص</span><b>'+body+'</b><small>این پرداخت‌ها برای تسویهٔ همین خرید انجام شده‌اند.</small></div></div>';
+ }
+ function reconRowHtml(x){
+  return '<div class="ledgerEntry reconItem"><div class="ledgerSummary reconSummary"><span class="ledgerSummaryTop"><span class="ledgerSummaryTitle">'+esc(x.desc)+'</span></span><span class="ledgerSummaryMeta"><span>'+esc(x.reconDate)+'</span>'+(x.reconTime?'<span>ساعت '+esc(x.reconTime)+'</span>':'')+(x.reconBy?'<span>توسط '+esc(x.reconBy)+'</span>':'')+'</span><span class="reconBadgeWrap">'+(isAdmin()?'<button type="button" class="reconDelBtn" data-recon-del="'+esc(x.reconId)+'" aria-label="حذف مغایرت‌گیری" title="حذف این ثبت مغایرت‌گیری"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>':'')+'<span class="reconCheckBadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg></span></span></div></div>';
+ }
+ function dayRowHtml(d){
+  var id='aggday-'+d.date,opened=openLedgerTxs.has(id);
+  var items=(d.items||[]).map(function(it){
+   return '<div class="aggDepItem"><div class="aggDepMain"><b>'+esc(depItemName(it))+'</b>'+(depItemRef(it)?'<small>'+esc(depItemRef(it))+'</small>':'')+'</div><div class="aggDepSide"><span class="aggDepAmt">'+money(depItemUsed(it))+'</span><span class="aggDepTag">'+esc(depItemStatus(it))+'</span></div></div>';
+  }).join('');
+  return '<div class="ledgerEntry depositItem'+(opened?' open':'')+'">'
+   +'<button type="button" class="ledgerSummary" data-ledger-toggle="'+esc(id)+'" aria-expanded="'+(opened?'true':'false')+'">'
+   +'<span class="ledgerSummaryTop"><span class="ledgerSummaryTitle">'+esc(dayTitle(d))+' — '+esc(d.date)+'</span><span class="ledgerSummaryAmount green">+'+money(d.usedTotal)+'</span></span>'
+   +'<span class="ledgerSummaryMeta"><span>'+esc(d.date)+'</span><span class="ledgerTypePill deposit">واریزی رانندگان</span><span class="ledgerLockPill">'+esc(dayOverallStatus(d))+'</span>'+(d.hasPerson?'<span class="aggPersonNote">واریز به حساب شخص</span>':'')+'</span>'
+   +'<span class="ledgerExpandIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>'
+   +(opened?('<div class="ledgerExpanded"><div class="details"><div class="aggDepList"><span class="aggDepListTitle">ریز واریزی‌های مصرف‌شدهٔ این روز</span>'+items+'</div></div></div>'):'')
+   +'</div>';
+ }
+ function cashboxRowHtml(d){
+  var id='aggcash-'+d.date,opened=openLedgerTxs.has(id);
+  var items=(d.items||[]).map(function(it){
+   var x=it.tx,amt=Math.max(0,Number(x.deposit)||0);
+   return '<div class="aggDepItem"><div class="aggDepMain"><b>'+esc(x.desc||'شارژ تنخواه')+'</b></div><div class="aggDepSide"><span class="aggDepAmt">'+money(amt)+'</span><span class="aggDepTag">واریز به تنخواه</span></div></div>';
+  }).join('');
+  return '<div class="ledgerEntry depositItem'+(opened?' open':'')+'">'
+   +'<button type="button" class="ledgerSummary" data-ledger-toggle="'+esc(id)+'" aria-expanded="'+(opened?'true':'false')+'">'
+   +'<span class="ledgerSummaryTop"><span class="ledgerSummaryTitle">واریزی تنخواه (نقد) — '+esc(d.date)+'</span><span class="ledgerSummaryAmount green">+'+money(d.total)+'</span></span>'
+   +'<span class="ledgerSummaryMeta"><span>'+esc(d.date)+'</span><span class="ledgerTypePill deposit">واریزی تنخواه</span></span>'
+   +'<span class="ledgerExpandIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>'
+   +(opened?('<div class="ledgerExpanded"><div class="details"><div class="aggDepList"><span class="aggDepListTitle">ریز واریزی‌های تنخواه این روز</span>'+items+'</div></div></div>'):'')
+   +'</div>';
+ }
+ function txRowHtml(x,extra){
+  var isDeposit=!!x.deposit,isWithdraw=!isDeposit&&isWithdrawTx(x),official=!isDeposit&&!isWithdraw&&!!x.officialInvoice;
+  var total=isWithdraw?Number(x.withdraw)||0:effectivePurchaseOf(x)+(Number(x.freight)||0);
+  var idx=txs.indexOf(x),b=idx>=0?balanceAt(idx):0;
+  var cls=isDeposit?'depositItem':isWithdraw?'withdrawItem':(official?'officialItem':'purchaseItem');
+  var opened=openLedgerTxs.has(String(x.id));
+  var drvLock=txDriverLocked(x),drvFull=drvLock&&txDriverFullyLocked(x),finalDoc=txDocumentFinalized(x);
+  var canEditRow=canEditLedgerRow(x),canDelRow=canDeleteLedgerRow(x)&&!drvLock,canDiscount=canDiscountPurchase(x);
+  var h='<div class="ledgerEntry '+cls+(opened?' open':'')+'">'
+   +'<button type="button" class="ledgerSummary" data-ledger-toggle="'+esc(x.id)+'" aria-expanded="'+(opened?'true':'false')+'">'
+   +'<span class="ledgerSummaryTop"><span class="ledgerSummaryTitle">'+esc(x.desc||'بدون شرح')+'</span><span class="ledgerSummaryAmount '+(isDeposit?'green':isWithdraw?'withdraw':(official?'official':'red'))+'">'+(isDeposit?'+':(official?'':'−'))+money(isDeposit?x.deposit:total)+'</span></span>'
+   +'<span class="ledgerSummaryMeta"><span>'+esc(x.date||'')+'</span><span class="ledgerTypePill '+(isDeposit?'deposit':isWithdraw?'withdraw':(official?'official':'purchase'))+'">'+(isDeposit?'واریزی · '+esc(sourceText(x.depositType)):isWithdraw?'برداشت · '+esc(withdrawSourceLabel(x)):(official?'فاکتور رسمی':'خرید + کرایه'))+'</span>'
+   +(x.purchaseBasket&&Number(x.purchaseBasket.remaining||0)>0.000001?'<span class="ledgerLockPill basketPill" title="ماندهٔ این خرید که از واریزی روزهای بعد تسویه می‌شود">سبد: '+money(Number(x.purchaseBasket.remaining||0))+'</span>':'')
+   +(drvLock?'<span class="ledgerLockPill" title="بخش کارت رانندگان این تراکنش">🔒 '+(drvFull?'کارت رانندگان قفل':'قفل کارت رانندگان')+'</span>':'')
+   +'</span><span class="ledgerExpandIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>';
+  if(opened){
+   h+='<div class="ledgerExpanded">'+sourceDetailHtml(x);
+   if(x.purchaseBasket&&(x.purchaseBasket.settlements||[]).length){h+='<div class="details driverUseBreakdown"><div><span>تسویه‌های «تعهد روزهای بعد»</span><b>'+(x.purchaseBasket.settlements||[]).map(function(s){return esc((s.desc||'کارت رانندگان')+' · '+s.date+' · '+money(Number(s.amount)||0)+' ریال')}).join('<br>')+'</b></div></div>'}
+   if(extra)h+=extra;
+   if(x.supplyLink)h+='<button type="button" class="supplyLinkTag" data-supply-card="'+esc(x.id)+'" title="نمایش کارت درخواست تأمین"><b>قیمت مرتبط با تأمین:</b> '+supplyLinkSummary(x.supplyLink)+'</button>';
+   h+='<div class="itemfoot"><span>مانده پس از این تراکنش: '+money(b)+' ریال</span>'
+    +(!isDeposit&&finalDoc?'<span class="txFinalizeBadge is-finalized" title="سند نهایی شده و قابل ویرایش نیست"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></svg><span>سند نهایی شد</span></span>':'')
+    +(!isDeposit&&txHasInvoice(x)?'<button class="iconBtn invoiceViewBtn" data-invoice-view="'+x.id+'" aria-label="نمایش عکس فاکتور" title="نمایش عکس فاکتور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>':'')
+    +(!isDeposit&&!txHasInvoice(x)&&canUploadInvoice(x)?'<button class="iconBtn invoiceUploadBtn" data-invoice-upload="'+x.id+'" aria-label="بارگذاری عکس فاکتور" title="بارگذاری عکس فاکتور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/><path d="M18.4 3.4v4M16.4 5.4h4"/></svg></button>':'')
+    +(!drvLock&&!finalDoc&&(canEditRow||canDelRow||canDiscount)?((canDiscount?'<button class="iconBtn discount" data-discount="'+x.id+'" aria-label="ثبت تخفیف" title="ثبت تخفیف خرید">٪</button>':'')+(canEditRow?'<button class="iconBtn edit" data-edit="'+x.id+'" aria-label="ویرایش" title="ویرایش"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>':'')+(canDelRow?'<button class="iconBtn delete" data-del="'+x.id+'" aria-label="حذف" title="حذف"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>':'')):'')
+    +'</div></div>';
+  }
+  h+='</div>';
+  return h;
+ }
+ function collectRows(f){
+  var days=buildDays(),cb=buildCashboxDays(),st=buildSettlements(),rows=[];
+  Object.keys(days).forEach(function(k){var d=days[k];if(!d.items.length)return;if(dayMatches(d,f))rows.push({date:d.date,order:0,sort:0,html:dayRowHtml(d),row:{type:'day',d:d}})});
+  Object.keys(cb).forEach(function(k){var d=cb[k];if(!d.items.length)return;if(cashboxMatches(d,f))rows.push({date:d.date,order:0,sort:-1,html:cashboxRowHtml(d),row:{type:'cash',d:d}})});
+  (Array.isArray(txs)?txs:[]).forEach(function(x,i){
+   if(!x||x.deposit)return;
+   var dk=dateKey(x.date),isW=isWithdrawTx(x);
+   if(isW){
+    if(x.personId&&st.used[String(x.id)])return;
+    if(!dateInRange(dk,f))return;
+    if(f.typ==='deposit'||f.typ==='purchase')return;
+    if(f.q&&!ledgerSearchMatch(x,f.q))return;
+    if(f.amount&&!amountMatches(x,f.amount))return;
+    rows.push({date:dk,order:2,sort:i,html:txRowHtml(x,''),row:{type:'w',x:x}});
+    return;
+   }
+   if(!dateInRange(dk,f))return;
+   if(f.typ==='deposit')return;
+   if(f.q&&!ledgerSearchMatch(x,f.q))return;
+   if(f.amount&&!amountMatches(x,f.amount))return;
+   rows.push({date:dk,order:1,sort:i,html:txRowHtml(x,purchaseSettlementHtml(x,st.map)),row:{type:'p',x:x}});
+  });
+  if(Array.isArray(recons)){
+   recons.forEach(function(r){
+    if(!r)return;if(!isAdmin()&&(r.ledger===false||!canReconcileLedger()))return;
+    var rd=dateKey(r.date);if(!rd)return;
+    if(!dateInRange(rd,f))return;
+    if(f.amount||f.typ)return;
+    if(f.q&&String(r.by||'').toLowerCase().indexOf(f.q.toLowerCase())<0&&String(r.date||'').indexOf(f.q)<0)return;
+    var info={desc:'تا این لحظه مغایرت‌گیری انجام شده است',reconId:r.id,reconDate:r.date||'',reconTime:r.time||'',reconBy:r.by||''};
+    rows.push({date:rd,order:3,sort:Number(r.ts)||Date.parse(r.iso)||0,html:reconRowHtml(info),row:{type:'recon'}});
+   });
+  }
+  rows.sort(function(a,b){if(a.date!==b.date)return b.date<a.date?-1:1;if(a.order!==b.order)return a.order-b.order;return (b.sort||0)-(a.sort||0)});
+  return rows;
+ }
+ function renderAggregated(){
+  var rows=collectRows(filters());
+  $('ledger').innerHTML=rows.length?rows.map(function(r){return r.html}).join(''):'<div class="empty">تراکنشی با این فیلترها پیدا نشد.</div>';
+  try{if(typeof v248DecorateReturnRows==='function')v248DecorateReturnRows()}catch(_e){}
+ }
+
+ /* ---------- خروجی اکسل ---------- */
+ function collectFlatExport(f){
+  var out=[];
+  var base=txs.map(function(x,i){return {x:x,i:i,stamp:i*2}});
+  var virt=[];
+  txs.forEach(function(tx,i){
+   var uses=(Array.isArray(tx.driverFundUses)?tx.driverFundUses:[]).filter(function(u){return !u.basket});
+   var amount=uses.reduce(function(a,u){return a+Math.max(0,Number(u.amount)||0)},0);
+   if(amount>0)virt.push({date:tx.date,desc:(tx.withdraw?'تجمیع واریزی کارت رانندگان در برداشت: ':'تجمیع مصرف کارت رانندگان در خرید: ')+(tx.desc||''),deposit:amount,depositType:'driver',purchase:0,freight:0,stamp:i*2+1,driverFundUses:uses});
+  });
+  var rc=[];
+  if(Array.isArray(recons))recons.forEach(function(r){if(!r)return;if(!isAdmin()&&(r.ledger===false||!canReconcileLedger()))return;var rd=dateKey(r.date);if(!rd)return;var pos=-1;for(var i=txs.length-1;i>=0;i--){var dk=dateKey(txs[i]&&txs[i].date);if(dk&&dk<=rd){pos=i;break}}rc.push({recon:true,reconId:r.id,reconDate:r.date||'',reconTime:r.time||'',reconBy:r.by||'',date:r.date||'',reconTs:(Number(r.ts)||Date.parse(r.iso)||0),stamp:(pos>=0?pos*2+1.5:-1)})});
+  var arr=base.concat(virt,rc).filter(function(o){
+   if(o.recon){if(f.amount||f.typ)return false;if(f.q&&String(o.reconBy||'').toLowerCase().indexOf(f.q.toLowerCase())<0&&String(o.date||'').indexOf(f.q)<0)return false}
+   else{if(f.q&&!ledgerSearchMatch(o,f.q))return false;if(f.amount&&!amountMatches(o,f.amount))return false}
+   var dk=dateKey(o.date);if(!dateInRange(dk,f))return false;
+   if(f.typ==='deposit'&&!o.deposit)return false;
+   if(f.typ==='purchase'&&(o.deposit||o.withdraw))return false;
+   if(f.typ==='withdraw'&&!o.withdraw)return false;
+   return true;
+  }).sort(function(a,b){return b.stamp-a.stamp||((Number(b.reconTs)||0)-(Number(a.reconTs)||0))});
+  arr.forEach(function(o){
+   if(o.recon){out.push([o.date||'','مغایرت‌گیری','تا این لحظه مغایرت‌گیری انجام شده است',o.reconTime||'']);return}
+   var isDep=!!o.deposit,isW=!isDep&&isWithdrawTx(o),off=!isDep&&!isW&&!!o.officialInvoice;
+   var type=isDep?'واریزی · '+sourceText(o.depositType):isW?'برداشت · '+withdrawSourceLabel(o):(off?'فاکتور رسمی':'خرید + کرایه');
+   var amt=isDep?(Number(o.deposit)||0):isW?(Number(o.withdraw)||0):(effectivePurchaseOf(o)+(Number(o.freight)||0));
+   out.push([o.date||'',type,o.desc||'',{n:amt}]);
+  });
+  return out;
+ }
+ function downloadXlsx(rows,name){
+  try{
+   var bytes=__frXlsxBytes(rows);
+   var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+   var url=URL.createObjectURL(blob);
+   var a=document.createElement('a');a.href=url;a.download=name+'.xlsx';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(function(){URL.revokeObjectURL(url)},5000);
+  }catch(_e){alert('ساخت فایل اکسل ممکن نشد.')}
+ }
+ function exportLedgerExcel(){
+  var f=filters(),rows=[];
+  if(aggMode){
+   rows.push(['تاریخ','نوع','شرح','مبلغ (ریال)','ریز / وضعیت']);
+   var st=buildSettlements();
+   collectRows(f).forEach(function(r){
+    var rr=r.row;
+    if(rr.type==='day'){var d=rr.d;var detail=(d.items||[]).map(function(it){return depItemName(it)+' · '+money(depItemUsed(it))+' · '+depItemStatus(it)}).join(' | ');if(d.hasPerson)detail=(detail?detail+' | ':'')+'واریز به حساب شخص';rows.push([d.date,dayTitle(d),dayOverallStatus(d),{n:d.usedTotal},detail])}
+    else if(rr.type==='cash'){var cd=rr.d;var cdet=(cd.items||[]).map(function(it){return (it.tx.desc||'شارژ تنخواه')+' · '+money(Math.max(0,Number(it.tx.deposit)||0))}).join(' | ');rows.push([cd.date,'واریزی تنخواه (نقد)','واریزی عمومی تنخواه',{n:cd.total},cdet])}
+    else if(rr.type==='w'){rows.push([rr.x.date||'','برداشت',rr.x.desc||'',{n:Number(rr.x.withdraw)||0},''])}
+    else if(rr.type==='p'){var x=rr.x;var pts=(st.map[String(x.id)]||[]).map(function(it){return (it.date?it.date+' ':'')+money(it.amount)}).join(' | ');rows.push([x.date||'',x.officialInvoice?'فاکتور رسمی':'خرید',x.desc||'',{n:effectivePurchaseOf(x)+(Number(x.freight)||0)},pts?('تسویه از پرداخت به شخص: '+pts):''])}
+   });
+  }else{
+   rows.push(['تاریخ','نوع','شرح','مبلغ (ریال)']);
+   collectFlatExport(f).forEach(function(r){rows.push(r)});
+  }
+  downloadXlsx(rows,'گردش حساب '+lat(today()).replace(/[\/\-]/g,''));
+ }
+
+ /* ---------- سوئیچ و دکمه‌ها ---------- */
+ function applyTypeOptions(){
+  var sel=$('typeFilter');if(!sel)return;
+  if(!origTypeOpts)origTypeOpts=[].map.call(sel.options,function(o){return {v:o.value,t:o.textContent}});
+  var opts=aggMode?[{v:'',t:'همه تراکنش‌ها'},{v:'deposit',t:'واریزی رانندگان'},{v:'purchase',t:'خرید'}]:origTypeOpts;
+  var cur=sel.value;sel.innerHTML='';
+  opts.forEach(function(o){var op=document.createElement('option');op.value=o.v;op.textContent=o.t;sel.appendChild(op)});
+  sel.value=opts.some(function(o){return o.v===cur})?cur:'';
+ }
+ function setAgg(v){
+  aggMode=!!v;
+  try{localStorage.setItem(AGG_KEY,aggMode?'1':'0')}catch(_e){}
+  applyTypeOptions();
+  var b=$('ledgerAggToggle');if(b)b.classList.toggle('active',aggMode);
+  openLedgerTxs.clear();
+  try{renderLedger()}catch(_e){}
+ }
+
+ var _origRenderLedger=renderLedger;
+ renderLedger=function(){if(aggMode){try{renderAggregated();return}catch(_e){console.warn('agg ledger render failed',_e)}}return _origRenderLedger.apply(this,arguments)};
+
+ var style=document.createElement('style');style.id='v287-ledger-agg-style';
+ style.textContent='#ledgerAggToggle.active{background:#e8f3fb;color:#176087;border-color:#bcd9ee}'
+  +'#ledger .aggDepList{margin-top:6px;border:1px solid #e0e8ed;border-radius:12px;background:#fff;overflow:hidden}'
+  +'#ledger .aggDepListTitle{display:block;font-size:10px;font-weight:700;color:#7b8794;padding:7px 10px;background:#f6f9fb;border-bottom:1px solid #eceff2}'
+  +'#ledger .aggDepItem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}'
+  +'#ledger .aggDepItem+.aggDepItem{border-top:1px dashed #eceff2}'
+  +'#ledger .aggDepMain{min-width:0;display:flex;flex-direction:column;gap:2px}'
+  +'#ledger .aggDepMain b{font-size:11px;font-weight:700;overflow-wrap:anywhere}'
+  +'#ledger .aggDepMain small{font-size:9px;color:#7b8794}'
+  +'#ledger .aggDepSide{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}'
+  +'#ledger .aggDepAmt{font-size:11px;font-weight:800;color:#16834e}'
+  +'#ledger .aggDepTag{font-size:8.5px;font-weight:700;color:#5c6b77;background:#eef2f6;border-radius:6px;padding:1px 7px;white-space:nowrap}'
+  +'#ledger .aggPersonNote{font-size:9px;font-weight:700;color:#8a5a12;background:#fff7e6;border:1px solid #f0e3c4;border-radius:6px;padding:1px 7px;white-space:nowrap}';
+ document.head.appendChild(style);
+
+ var searchBtn=$('toggleLedgerSearch');
+ if(searchBtn&&searchBtn.parentNode&&!$('ledgerAggToggle')){
+  var ab=document.createElement('button');
+  ab.type='button';ab.id='ledgerAggToggle';ab.className='searchToggle';
+  ab.setAttribute('aria-label','نمایش تجمیعی گردش حساب');
+  ab.title='نمایش تجمیعی (خرید و واریزی رانندگان)';
+  ab.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h10"/><path d="M4 17h13"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>';
+  ab.onclick=function(){setAgg(!aggMode)};
+  searchBtn.parentNode.insertBefore(ab,searchBtn.nextSibling);
+ }
+ var tb=document.querySelector('#ledgerFilters .toolbar');
+ if(tb&&!$('ledgerExcelBtn')){
+  var xb=document.createElement('input');
+  xb.type='button';xb.id='ledgerExcelBtn';xb.value='دریافت اکسل';xb.className='outline';
+  xb.onclick=exportLedgerExcel;
+  tb.appendChild(xb);
+ }
+
+ applyTypeOptions();
+ var _ab=$('ledgerAggToggle');if(_ab)_ab.classList.toggle('active',aggMode);
+ ['searchBox','amountFilter','dateFrom','dateTo','typeFilter'].forEach(function(id){var el=$(id);if(el){el.oninput=renderLedger;el.onchange=renderLedger}});
 })();
 
 boot();
