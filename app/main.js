@@ -5464,9 +5464,11 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
     body.push({date:r[0]||'',type:t,desc:r[2]||'',amount:(r[3]&&r[3].n)||0,side:t.indexOf('واریزی')===0?'debit':'credit',detail:''});
    });
   }
-  /* ماندهٔ تجمعی: بدهکار (واریزی‌ها) افزوده و بستانکار (خرید/برداشت) کاسته می‌شود */
+  /* ماندهٔ تجمعی: بدهکار (واریزی‌ها) افزوده و بستانکار (خرید/برداشت) کاسته می‌شود
+     ترتیب زمانی صعودی است؛ داخل یک روز سطرهای فایل «جدیدترین اول» هستند پس برعکس می‌شوند. */
+  var bodyDesc=body.length>1&&(dateKey(body[0].date)||'')>(dateKey(body[body.length-1].date)||'');
   var order=body.map(function(b,i){return i});
-  order.sort(function(a,b){var da=dateKey(body[a].date),db=dateKey(body[b].date);if(da&&db&&da!==db)return da<db?-1:1;return a-b});
+  order.sort(function(a,b){var da=dateKey(body[a].date),db=dateKey(body[b].date);if(da&&db&&da!==db)return da<db?-1:1;return bodyDesc?b-a:a-b});
   var run=0;
   order.forEach(function(i){var b=body[i];if(b.side==='debit')run+=b.amount;else if(b.side==='credit')run-=b.amount;b.manade=run});
   var rows=[['تاریخ','نوع','شرح','بدهکار','بستانکار','مانده','ریز / وضعیت']];
@@ -5548,7 +5550,7 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  ['searchBox','amountFilter','dateFrom','dateTo','typeFilter'].forEach(function(id){var el=$(id);if(el){el.oninput=renderLedger;el.onchange=renderLedger}});
 })();
 
-/* ================= v293: دستیار هوشمند — مغایرت‌گیری گردش حساب ================= */
+/* ================= v295: دستیار هوشمند — مغایرت‌گیری گردش حساب ================= */
 (function(){
  'use strict';
  var R=window.__samanRecon;
@@ -5567,9 +5569,10 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
   row('مغایرت (اپ / شرکت)','<i><span class="aiDot r"></span>'+esc(fa(s.unmatchedApp)+' / '+fa(s.unmatchedComp))+'</i>');
   html+='<div class="aiSumSep"></div>';
   row('بازهٔ تاریخ اپ',esc((s.minDate||'—')+' تا '+(s.maxDate||'—')));
-  row('ماندهٔ اکسل اپ',esc(fa(s.appMande)));
-  row('ماندهٔ اکسل شرکت (بازهٔ اپ)',esc(fa(s.compMande)));
-  row('اختلاف مانده کل',esc(fa(s.diff)),'aiSumTotal');
+  row('ماندهٔ ابتدای بازه (اکسل شرکت)',esc(fa(s.openManade)));
+  row('ماندهٔ پایانی اکسل اپ',esc(fa(s.appMande)));
+  row('ماندهٔ پایانی اکسل شرکت',esc(fa(s.compMande)));
+  row('اختلاف ماندهٔ پایانی',esc(fa(s.diff)),'aiSumTotal');
   el.innerHTML=html;
  }
  async function doRun(){
