@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#ffffff" name="theme-color"/>
-<meta name="saman-build" content="v284"/>
+<meta name="saman-build" content="v285"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; connect-src 'self' https://eiobajtihwxdlfxufmbg.supabase.co wss://eiobajtihwxdlfxufmbg.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
@@ -530,7 +530,7 @@ textarea{min-height:64px}
 #pageWarehouse .warehouseBatchTools>button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:34px!important;height:auto!important;margin:0!important;padding:5px 3px!important;border-radius:8px!important;font-family:inherit!important;font-size:clamp(9px,2.45vw,11px)!important;font-weight:600!important;line-height:1.3!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;box-sizing:border-box!important}
 @media(max-width:360px){#pageWarehouse .warehouseSection>.listTabs>button{font-size:11px!important;padding:5px 3px!important}#pageWarehouse .warehouseBatchTools{gap:4px!important;padding:4px!important}#pageWarehouse .warehouseBatchTools>button{font-size:9px!important;padding:4px 2px!important;min-height:34px!important}}
 </style>
-<meta name="saman-build" content="v284">
+<meta name="saman-build" content="v285">
 
 <style id="v213-fund-transfer-split">
 .fundActOverlay,.fundPickerOverlay{position:fixed;inset:0;z-index:100520;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(15,28,45,.48);backdrop-filter:blur(2px)}
@@ -868,20 +868,27 @@ button.supplyLinkTag{border:0;font-family:inherit;text-align:right;cursor:pointe
   <div class="fundDailyNotify"><button class="outline hidden" type="button" id="fundNotifyEnableBtn"><svg class="fundBellIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></svg><span class="fundNotifyText">فعال‌سازی اعلان گوشی</span></button></div>
   <div id="fundDailyHistory" class="hidden"><div class="fundHistoryPicker"><label for="fundHistoryDate">انتخاب روز</label><div class="datePickWrap"><input id="fundHistoryDate" class="finput jalaliInput" readonly placeholder="انتخاب تاریخ شمسی"><button class="calendarBtn" type="button" id="fundHistoryCalendar">▣</button></div></div><div id="fundHistorySelected"></div></div>
   <div id="fundReportBlock" class="fundReportBlock">
-   <div class="fundReportHead"><b>گزارش‌گیری واریزی‌ها</b><button type="button" class="fundReportExcel" id="fundReportExcel" title="خروجی اکسل" aria-label="خروجی اکسل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10"/><path d="m7.9 9.6 4.1 4.1 4.1-4.1"/><path d="M5 18h14"/><path d="M5 20.5h14"/></svg></button></div>
-   <div class="fundReportFilters">
-    <div class="fundReportRange">
-     <div class="fundReportDate"><label for="fundReportFrom">از تاریخ</label><div class="datePickWrap"><input id="fundReportFrom" class="finput jalaliInput" readonly placeholder="انتخاب تاریخ"><button class="calendarBtn" type="button" id="fundReportFromCal" aria-label="انتخاب تاریخ">▣</button></div></div>
-     <div class="fundReportDate"><label for="fundReportTo">تا تاریخ</label><div class="datePickWrap"><input id="fundReportTo" class="finput jalaliInput" readonly placeholder="انتخاب تاریخ"><button class="calendarBtn" type="button" id="fundReportToCal" aria-label="انتخاب تاریخ">▣</button></div></div>
-    </div>
-    <div class="fundReportKinds">
-     <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="purchase" checked><span>استفاده در خرید</span></label>
-     <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="withdraw" checked><span>استفاده در برداشت</span></label>
-     <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="cashbox" checked><span>واریز به تنخواه</span></label>
-     <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="return" checked><span>برگشت به صندوق</span></label>
+   <div class="fundReportHead">
+    <button type="button" class="fundReportToggle" id="fundReportToggle" aria-expanded="false" aria-controls="fundReportBody"><span class="fundReportTitle">گزارش‌گیری واریزی‌ها</span><span class="fundReportChev" aria-hidden="true">▾</span></button>
+    <button type="button" class="fundReportExcel" id="fundReportExcel" title="خروجی اکسل" aria-label="خروجی اکسل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9.6 12.4 4.8 4.8"/><path d="m14.4 12.4-4.8 4.8"/></svg></button>
+   </div>
+   <div class="fundReportBody" id="fundReportBody">
+    <div class="fundReportBodyInner">
+     <div class="fundReportFilters">
+      <div class="fundReportRange">
+       <div class="fundReportDate"><label for="fundReportFrom">از تاریخ</label><div class="datePickWrap"><input id="fundReportFrom" class="finput jalaliInput" readonly placeholder="انتخاب تاریخ"><button class="calendarBtn" type="button" id="fundReportFromCal" aria-label="انتخاب تاریخ">▣</button></div></div>
+       <div class="fundReportDate"><label for="fundReportTo">تا تاریخ</label><div class="datePickWrap"><input id="fundReportTo" class="finput jalaliInput" readonly placeholder="انتخاب تاریخ"><button class="calendarBtn" type="button" id="fundReportToCal" aria-label="انتخاب تاریخ">▣</button></div></div>
+      </div>
+      <div class="fundReportKinds">
+       <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="purchase" checked><span>استفاده در خرید</span></label>
+       <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="withdraw" checked><span>استفاده در برداشت</span></label>
+       <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="cashbox" checked><span>واریز به تنخواه</span></label>
+       <label class="fundReportKind"><input type="checkbox" data-fund-report-kind="return" checked><span>برگشت به صندوق</span></label>
+      </div>
+     </div>
+     <div id="fundReportList" class="fundReportList"></div>
     </div>
    </div>
-   <div id="fundReportList" class="fundReportList"></div>
   </div>
  </div>
  <div id="fundBlockList">
@@ -6994,7 +7001,7 @@ var FUND_REPORT_KIND_LABEL={purchase:'خرید',withdraw:'برداشت',cashbox:
 function fundReportEvents(){var out=[];(Array.isArray(driverFunds)?driverFunds:[]).forEach(function(f){if(!f)return;var name=String(f.desc||'واریزی کارت رانندگان'),ref=String(f.ref||'');(Array.isArray(f.allocations)?f.allocations:[]).forEach(function(a){if(!a)return;var amt=Math.max(0,Number(a.amount)||0);if(amt<=0)return;var kind=String(a.kind||'purchase');if(kind!=='purchase'&&kind!=='withdraw'&&kind!=='cashbox')kind='purchase';out.push({date:String(a.date||f.date||''),kind:kind,name:name,ref:ref,amount:amt})});var ret=fundReturned(f);if(ret>0)out.push({date:String(f.returnedAt||f.date||''),kind:'return',name:name,ref:ref,amount:ret})});return out}
 function fundReportChecked(){var o={};['purchase','withdraw','cashbox','return'].forEach(function(k){var c=document.querySelector('[data-fund-report-kind="'+k+'"]');o[k]=!c||!!c.checked});return o}
 function fundReportFiltered(){var kinds=fundReportChecked(),fromIn=document.getElementById('fundReportFrom'),toIn=document.getElementById('fundReportTo'),from=dateKey(fromIn?fromIn.value:''),to=dateKey(toIn?toIn.value:'');return fundReportEvents().filter(function(e){if(!kinds[e.kind])return false;var d=dateKey(e.date);if(from&&(!d||d<from))return false;if(to&&(!d||d>to))return false;return true}).sort(function(a,b){var da=dateKey(a.date),db=dateKey(b.date);if(da!==db)return db.localeCompare(da);return String(a.name).localeCompare(String(b.name))})}
-function renderFundReport(){var box=document.getElementById('fundReportList');if(!box)return;var evs=fundReportFiltered();if(!evs.length){box.innerHTML='<div class="fundReportEmpty">موردی در این بازه یافت نشد.</div>';return}var groups=[],cur=null;evs.forEach(function(e){var d=String(e.date||'—');if(!cur||cur.date!==d){cur={date:d,items:[]};groups.push(cur)}cur.items.push(e)});var total=evs.reduce(function(a,e){return a+e.amount},0);var html=groups.map(function(g){return '<div class="fundReportGroup"><div class="fundReportDateRow">'+esc(g.date)+'</div>'+g.items.map(function(e){return '<div class="fundReportRow"><div class="fundReportRowMain"><span class="fundReportName">'+esc(e.name)+'</span><span class="fundReportTag k-'+e.kind+'">'+(FUND_REPORT_KIND_LABEL[e.kind]||'')+'</span></div><span class="fundReportAmt">'+money(e.amount)+'</span></div>'}).join('')+'</div>'}).join('');html+='<div class="fundReportTotal"><span>جمع کل بازه</span><b>'+money(total)+' '+currencyUnit()+'</b></div>';box.innerHTML=html}
+function renderFundReport(){var box=document.getElementById('fundReportList');if(!box)return;var fromIn=document.getElementById('fundReportFrom'),toIn=document.getElementById('fundReportTo'),from=dateKey(fromIn?fromIn.value:''),to=dateKey(toIn?toIn.value:'');if(!from&&!to){box.innerHTML='';return}var evs=fundReportFiltered();if(!evs.length){box.innerHTML='<div class="fundReportEmpty">موردی در این بازه یافت نشد.</div>';return}var groups=[],cur=null;evs.forEach(function(e){var d=String(e.date||'—');if(!cur||cur.date!==d){cur={date:d,items:[],sum:0};groups.push(cur)}cur.items.push(e);cur.sum+=e.amount});var total=evs.reduce(function(a,e){return a+e.amount},0);var html=groups.map(function(g){return '<div class="fundReportGroup"><div class="fundReportDateRow"><span>'+esc(g.date)+'</span><b>'+money(g.sum)+' '+currencyUnit()+'</b></div>'+g.items.map(function(e){return '<div class="fundReportRow"><div class="fundReportRowMain"><span class="fundReportName">'+esc(e.name)+'</span><span class="fundReportTag k-'+e.kind+'">'+(FUND_REPORT_KIND_LABEL[e.kind]||'')+'</span></div><span class="fundReportAmt">'+money(e.amount)+'</span></div>'}).join('')+'</div>'}).join('');html+='<div class="fundReportTotal"><span>جمع کل بازه</span><b>'+money(total)+' '+currencyUnit()+'</b></div>';box.innerHTML=html}
 var __frCrcTable=null;
 function __frCrc32(u8){if(!__frCrcTable){__frCrcTable=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);__frCrcTable[n]=c>>>0}}var x=0xFFFFFFFF;for(var i=0;i<u8.length;i++)x=(x>>>8)^__frCrcTable[(x^u8[i])&0xFF];return (x^0xFFFFFFFF)>>>0}
 function __frZipStore(files){var parts=[],central=[],offset=0,now=new Date();var dosTime=((now.getHours()<<11)|(now.getMinutes()<<5)|(Math.floor(now.getSeconds()/2)))&0xFFFF;var dosDate=((((now.getFullYear()-1980)&0x7f)<<9)|(((now.getMonth()+1)&0x0f)<<5)|(now.getDate()&0x1f))&0xFFFF;files.forEach(function(f){var nb=f.nameBytes,data=f.data,crc=__frCrc32(data);var local=new Uint8Array(30+nb.length),dv=new DataView(local.buffer);dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint16(8,0,true);dv.setUint16(10,dosTime,true);dv.setUint16(12,dosDate,true);dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);dv.setUint16(26,nb.length,true);dv.setUint16(28,0,true);local.set(nb,30);parts.push(local);parts.push(data);var cd=new Uint8Array(46+nb.length),cv=new DataView(cd.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,nb.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);cd.set(nb,46);central.push(cd);offset+=local.length+data.length});var cdSize=0;central.forEach(function(c){cdSize+=c.length});var end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cdSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);var all=parts.concat(central);all.push(end);var total=0;all.forEach(function(p){total+=p.length});var out=new Uint8Array(total),pos=0;all.forEach(function(p){out.set(p,pos);pos+=p.length});return out}
@@ -7002,7 +7009,7 @@ function __frXmlEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m
 function __frColName(i){var s='';i++;while(i>0){var r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s}
 function __frSheetXml(rows){var body=rows.map(function(row,ri){var cells=row.map(function(cell,ci){var ref=__frColName(ci)+(ri+1);if(cell&&typeof cell==='object'&&cell.n!=null&&cell.n!=='')return '<c r="'+ref+'"><v>'+Number(cell.n)+'</v></c>';var v=cell&&typeof cell==='object'?cell.t:cell;return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+__frXmlEsc(v==null?'':v)+'</t></is></c>'}).join('');return '<row r="'+(ri+1)+'">'+cells+'</row>'}).join('');return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><sheetData>'+body+'</sheetData></worksheet>'}
 function __frXlsxBytes(rows){var enc=new TextEncoder();function e(s){return enc.encode(s)}var CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';var RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';var WB='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="گزارش" sheetId="1" r:id="rId1"/></sheets></workbook>';var WBRELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';var STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="1"><fill><patternFill patternType="none"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>';var files=[{nameBytes:e('[Content_Types].xml'),data:e(CT)},{nameBytes:e('_rels/.rels'),data:e(RELS)},{nameBytes:e('xl/workbook.xml'),data:e(WB)},{nameBytes:e('xl/_rels/workbook.xml.rels'),data:e(WBRELS)},{nameBytes:e('xl/styles.xml'),data:e(STYLES)},{nameBytes:e('xl/worksheets/sheet1.xml'),data:e(__frSheetXml(rows))}];return __frZipStore(files)}
-function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){alert('موردی برای خروجی در این بازه وجود ندارد.');return}var sorted=evs.slice().sort(function(a,b){var da=dateKey(a.date),db=dateKey(b.date);if(da!==db)return da.localeCompare(db);return String(a.name).localeCompare(String(b.name))});var rows=[['تاریخ','نام راننده','نوع','مبلغ ('+currencyUnit()+')']];sorted.forEach(function(e){rows.push([e.date||'',e.name,FUND_REPORT_KIND_LABEL[e.kind]||'',{n:e.amount}])});var total=sorted.reduce(function(a,e){return a+e.amount},0);rows.push(['','','جمع کل بازه',{n:total}]);var bytes=__frXlsxBytes(rows);var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='گزارش-واریزی-رانندگان.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},5000)}
+function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){alert('برای خروجی، ابتدا بازهٔ تاریخ را انتخاب کنید.');return}var sorted=evs.slice().sort(function(a,b){var da=dateKey(a.date),db=dateKey(b.date);if(da!==db)return da.localeCompare(db);return String(a.name).localeCompare(String(b.name))});var rows=[['تاریخ','نام راننده','نوع','مبلغ ('+currencyUnit()+')']];sorted.forEach(function(e){rows.push([e.date||'',e.name,FUND_REPORT_KIND_LABEL[e.kind]||'',{n:e.amount}])});var total=sorted.reduce(function(a,e){return a+e.amount},0);rows.push(['','','جمع کل بازه',{n:total}]);var bytes=__frXlsxBytes(rows);var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='گزارش-واریزی-رانندگان.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},5000)}
 (function(){
  var from=document.getElementById('fundReportFrom'),to=document.getElementById('fundReportTo');
  if(from){from.addEventListener('input',renderFundReport);from.addEventListener('click',function(){openJalaliPicker(from)})}
@@ -7012,6 +7019,8 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  if(tc)tc.addEventListener('click',function(e){e.preventDefault();openJalaliPicker(to)});
  Array.prototype.forEach.call(document.querySelectorAll('[data-fund-report-kind]'),function(c){c.addEventListener('change',renderFundReport)});
  var xb=document.getElementById('fundReportExcel');if(xb)xb.addEventListener('click',exportFundReportXlsx);
+ var block=document.getElementById('fundReportBlock'),tg=document.getElementById('fundReportToggle');
+ if(tg&&block)tg.addEventListener('click',function(){var open=block.classList.toggle('open');tg.setAttribute('aria-expanded',open?'true':'false')});
  renderFundReport();
 })();
 
@@ -8172,15 +8181,21 @@ nav.bottom .nav button.active .ico svg.v280line{stroke-width:1.95!important}
 #v280IconChoices button svg{width:15px;height:15px;flex:none}
 </style>
 
-<style id="v284-fund-report-css">
-/* v284 — گزارش‌گیری واریزی‌های کارت رانندگان داخل جمع‌بندی روزانه */
+<style id="v285-fund-report-css">
+/* v285 — گزارش‌گیری واریزی‌های کارت رانندگان داخل جمع‌بندی روزانه (منوی بازشونده) */
 #fundReportBlock{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line,#e5e7eb)}
-.fundReportHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
-.fundReportHead>b{font-size:13px;color:var(--text,#22303c)}
-.fundReportExcel{flex:none;width:30px;height:30px;border:1px solid #cfe9d8;border-radius:9px;background:#eef7f0;color:#256b47;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .18s,border-color .18s,transform .15s}
+.fundReportHead{display:flex;align-items:center;gap:8px}
+.fundReportToggle{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:transparent;padding:2px 0;font:inherit;font-size:13px;font-weight:800;color:var(--text,#22303c);cursor:pointer;text-align:right}
+.fundReportChev{flex:none;font-size:11px;line-height:1;color:var(--muted,#7b8794);transition:transform .25s ease}
+.fundReportBlock.open .fundReportChev{transform:rotate(180deg)}
+.fundReportExcel{flex:none;width:27px;height:27px;border:1px solid #cfe9d8;border-radius:8px;background:#eef7f0;color:#256b47;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .18s,border-color .18s,transform .15s}
 .fundReportExcel:hover{background:#e2f1e7;border-color:#b6ddc5}
 .fundReportExcel:active{transform:scale(.94)}
-.fundReportExcel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fundReportExcel svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fundReportBody{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s ease,opacity .25s ease}
+.fundReportBlock.open .fundReportBody{grid-template-rows:1fr;opacity:1}
+.fundReportBodyInner{overflow:hidden;min-height:0}
+.fundReportBlock.open .fundReportBodyInner{padding-top:12px}
 .fundReportFilters{display:grid;gap:9px;margin-bottom:11px}
 .fundReportRange{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fundReportDate label{display:block;font-size:10px;font-weight:700;color:var(--muted,#7b8794);margin:0 2px 4px}
@@ -8190,7 +8205,8 @@ nav.bottom .nav button.active .ico svg.v280line{stroke-width:1.95!important}
 .fundReportKind{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:#4d5c67;background:#f4f6f8;border:1px solid var(--line,#e5e7eb);border-radius:9px;padding:6px 9px;cursor:pointer;-webkit-user-select:none;user-select:none;line-height:1}
 .fundReportKind input{accent-color:#2f7d55;width:14px;height:14px;margin:0}
 .fundReportGroup{margin-bottom:2px}
-.fundReportDateRow{font-size:10px;font-weight:800;color:#5f707c;background:#f4f8fb;border:1px solid #e7eef3;border-radius:8px;padding:5px 9px;margin-top:9px}
+.fundReportDateRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:800;color:#5f707c;background:#f4f8fb;border:1px solid #e7eef3;border-radius:8px;padding:5px 9px;margin-top:9px}
+.fundReportDateRow b{font-size:10.5px;font-weight:800;color:#256b47;white-space:nowrap}
 .fundReportGroup:first-child .fundReportDateRow{margin-top:0}
 .fundReportRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-bottom:1px dashed #eef1f4}
 .fundReportRowMain{display:flex;align-items:center;gap:7px;min-width:0}
