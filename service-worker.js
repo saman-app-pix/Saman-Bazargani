@@ -1,10 +1,11 @@
-const CACHE_NAME = 'saman-bazargani-v291';
+const CACHE_NAME = 'saman-bazargani-v292';
 const APP_SHELL = [
   './',
   './index.html',
   './styles/app.css',
   './styles/v290.css',
   './app/main.js',
+  './app/reconcile.js',
   './app/bonus-modal.js',
   './app/auto-update.js',
   './app/pwa-install.js',

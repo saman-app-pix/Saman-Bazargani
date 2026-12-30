@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#ffffff" name="theme-color"/>
-<meta name="saman-build" content="v291"/>
+<meta name="saman-build" content="v292"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; connect-src 'self' https://eiobajtihwxdlfxufmbg.supabase.co wss://eiobajtihwxdlfxufmbg.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
@@ -41,7 +41,7 @@
 
 
 
-<meta name="saman-build" content="v291">
+<meta name="saman-build" content="v292">
 
 
 
@@ -589,15 +589,31 @@
 <div class="aiSheet hidden" id="aiAssistantSheet" aria-hidden="true">
   <div class="aiSheetGlow" aria-hidden="true"></div>
   <button class="aiSheetClose" id="aiAssistantClose" type="button" aria-label="بستن دستیار">×</button>
-  <div class="aiSheetPanel">
+  <div class="aiSheetPanel recon">
     <div class="aiSheetIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.5 4.1 4.1 1.5-4.1 1.5L12 14.4l-1.5-4.1L6.4 8.8l4.1-1.5z"/><path d="M18.6 14.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M5.2 15.4l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg></div>
     <h2>دستیار هوشمند سامان</h2>
-    <div class="aiSoon" aria-hidden="true"><span></span><span></span><span></span></div>
-    <p class="aiSheetLead">در حال ساخت</p>
-    <p class="aiSheetSub">این بخش به‌زودی با قابلیت‌های هوشمند در دسترس قرار می‌گیرد.</p>
+    <p class="aiSheetLead">مغایرت‌گیری گردش حساب شرکت با اپ</p>
+    <p class="aiSheetSub">اکسل گردش حساب شرکت و اکسل خروجی اپ را انتخاب کن تا سطرهای یکسان، اختلافی و مغایر مشخص شوند.</p>
+    <div class="aiRecon">
+      <label class="aiFile">
+        <b>۱) اکسل گردش حساب شرکت</b>
+        <input accept=".xlsx" id="aiCompanyFile" type="file"/>
+        <em id="aiCompanyName">فایلی انتخاب نشده</em>
+      </label>
+      <label class="aiFile">
+        <b>۲) اکسل خروجی اپ</b>
+        <input accept=".xlsx" id="aiAppFile" type="file"/>
+        <em id="aiAppName">فایلی انتخاب نشده</em>
+      </label>
+      <button class="aiRun" id="aiRunBtn" type="button">مغایرت‌گیری</button>
+      <div class="aiStatus" id="aiStatus" role="status" aria-live="polite"></div>
+      <div class="aiSummary" id="aiSummary"></div>
+      <button class="aiDownload hidden" id="aiDownloadBtn" type="button">دریافت فایل مغایرت‌گیری <span id="aiStamp"></span></button>
+    </div>
   </div>
 </div>
 <script src="./vendor/supabase-js-2.105.4.js"></script>
+<script src="./app/reconcile.js"></script>
 <script src="./app/main.js"></script>
 
 

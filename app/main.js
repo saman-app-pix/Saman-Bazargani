@@ -5447,21 +5447,30 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
   }catch(_e){alert('ساخت فایل اکسل ممکن نشد.')}
  }
  function exportLedgerExcel(){
-  var f=filters(),rows=[];
+  var f=filters(),body=[];
   if(aggMode){
-   rows.push(['تاریخ','نوع','شرح','مبلغ (ریال)','ریز / وضعیت']);
    var st=buildSettlements();
    collectRows(f).forEach(function(r){
     var rr=r.row;
-    if(rr.type==='day'){var d=rr.d;var detail=(d.items||[]).map(function(it){return depItemName(it)+' · '+money(depItemUsed(it))+' · '+depItemStatus(it)}).join(' | ');if(d.hasPerson)detail=(detail?detail+' | ':'')+'واریز به حساب شخص';rows.push([d.dateRaw||d.date,dayTitle(d),dayOverallStatus(d),{n:d.usedTotal},detail])}
-    else if(rr.type==='cash'){var cd=rr.d;var cdet=(cd.items||[]).map(function(it){return (it.tx.desc||'شارژ تنخواه')+' · '+money(Math.max(0,Number(it.tx.deposit)||0))}).join(' | ');rows.push([cd.dateRaw||cd.date,'واریزی تنخواه (نقد)','واریزی عمومی تنخواه',{n:cd.total},cdet])}
-    else if(rr.type==='w'){var xw=rr.x;var iw=st.info?st.info[String(xw.id)]:null;var wamt=iw?Math.max(0,Number(iw.remaining)||0):(Number(xw.withdraw)||0);var wdet=iw?('مبلغ اصلی پرداخت: '+money(iw.amount)+' | تسویه‌شده: '+money(iw.settled)+' | ماندهٔ تعیین‌تکلیف‌نشده: '+money(iw.remaining)):'';rows.push([xw.date||'','برداشت',xw.desc||'',{n:wamt},wdet])}
-    else if(rr.type==='p'){var x=rr.x;var pts=(st.map[String(x.id)]||[]).map(function(it){return (it.date?it.date+' ':'')+money(it.amount)}).join(' | ');rows.push([x.date||'',x.officialInvoice?'فاکتور رسمی':'خرید',x.desc||'',{n:effectivePurchaseOf(x)+(Number(x.freight)||0)},pts?('تسویه از پرداخت به شخص: '+pts):''])}
+    if(rr.type==='day'){var d=rr.d;var detail=(d.items||[]).map(function(it){return depItemName(it)+' · '+money(depItemUsed(it))+' · '+depItemStatus(it)}).join(' | ');if(d.hasPerson)detail=(detail?detail+' | ':'')+'واریز به حساب شخص';body.push({date:d.dateRaw||d.date,type:dayTitle(d),desc:dayOverallStatus(d),amount:Number(d.usedTotal)||0,side:'debit',detail:detail})}
+    else if(rr.type==='cash'){var cd=rr.d;var cdet=(cd.items||[]).map(function(it){return (it.tx.desc||'شارژ تنخواه')+' · '+money(Math.max(0,Number(it.tx.deposit)||0))}).join(' | ');body.push({date:cd.dateRaw||cd.date,type:'واریزی تنخواه (نقد)',desc:'واریزی عمومی تنخواه',amount:Number(cd.total)||0,side:'debit',detail:cdet})}
+    else if(rr.type==='w'){var xw=rr.x;var iw=st.info?st.info[String(xw.id)]:null;var wamt=iw?Math.max(0,Number(iw.remaining)||0):(Number(xw.withdraw)||0);var wdet=iw?('مبلغ اصلی پرداخت: '+money(iw.amount)+' | تسویه‌شده: '+money(iw.settled)+' | ماندهٔ تعیین‌تکلیف‌نشده: '+money(iw.remaining)):'';body.push({date:xw.date||'',type:'برداشت',desc:xw.desc||'',amount:wamt,side:'credit',detail:wdet})}
+    else if(rr.type==='p'){var x=rr.x;var pts=(st.map[String(x.id)]||[]).map(function(it){return (it.date?it.date+' ':'')+money(it.amount)}).join(' | ');body.push({date:x.date||'',type:x.officialInvoice?'فاکتور رسمی':'خرید',desc:x.desc||'',amount:effectivePurchaseOf(x)+(Number(x.freight)||0),side:'credit',detail:pts?('تسویه از پرداخت به شخص: '+pts):''})}
    });
   }else{
-   rows.push(['تاریخ','نوع','شرح','مبلغ (ریال)']);
-   collectFlatExport(f).forEach(function(r){rows.push(r)});
+   collectFlatExport(f).forEach(function(r){
+    var t=String(r[1]||'');
+    if(t.indexOf('مغایرت‌گیری')>=0){body.push({date:r[0]||'',type:'مغایرت‌گیری',desc:r[2]||'',amount:0,side:'',detail:String(r[3]||'')});return}
+    body.push({date:r[0]||'',type:t,desc:r[2]||'',amount:(r[3]&&r[3].n)||0,side:t.indexOf('واریزی')===0?'debit':'credit',detail:''});
+   });
   }
+  /* ماندهٔ تجمعی: بدهکار (واریزی‌ها) افزوده و بستانکار (خرید/برداشت) کاسته می‌شود */
+  var order=body.map(function(b,i){return i});
+  order.sort(function(a,b){var da=dateKey(body[a].date),db=dateKey(body[b].date);if(da&&db&&da!==db)return da<db?-1:1;return a-b});
+  var run=0;
+  order.forEach(function(i){var b=body[i];if(b.side==='debit')run+=b.amount;else if(b.side==='credit')run-=b.amount;b.manade=run});
+  var rows=[['تاریخ','نوع','شرح','بدهکار','بستانکار','مانده','ریز / وضعیت']];
+  body.forEach(function(b){rows.push([b.date||'',b.type||'',b.desc||'',b.side==='debit'?{n:b.amount}:'',b.side==='credit'?{n:b.amount}:'',{n:b.manade||0},b.detail||''])});
   downloadXlsx(rows,'گردش حساب '+lat(today()).replace(/[\/\-]/g,''));
  }
 
@@ -5537,6 +5546,86 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  applyTypeOptions();
  syncModeSwitch();
  ['searchBox','amountFilter','dateFrom','dateTo','typeFilter'].forEach(function(id){var el=$(id);if(el){el.oninput=renderLedger;el.onchange=renderLedger}});
+})();
+
+/* ================= v292: دستیار هوشمند — مغایرت‌گیری گردش حساب ================= */
+(function(){
+ 'use strict';
+ var R=window.__samanRecon;
+ var state={result:null};
+
+ function setStatus(msg,kind){var el=$('aiStatus');if(!el)return;el.textContent=msg||'';el.className='aiStatus'+(kind?' is-'+kind:'')}
+ function stampNow(){var el=$('aiStamp');if(el&&R)el.textContent=R.shamsiNow()}
+ function renderSummary(s){
+  var el=$('aiSummary');if(!el)return;
+  var html='';
+  function row(label,value,cls){html+='<div class="aiSumRow'+(cls?' '+cls:'')+'"><span>'+esc(label)+'</span><b>'+value+'</b></div>'}
+  row('سطرهای اکسل اپ',esc(fa(s.appRows)+' سطر'));
+  row('سطرهای اکسل شرکت',esc(fa(s.compRows)+' سطر'));
+  row('تطبیق یکسان','<i><span class="aiDot g"></span>'+esc(fa(s.exact))+'</i>');
+  row('تطبیق تقریبی','<i><span class="aiDot y"></span>'+esc(fa(s.fuzzy))+'</i>');
+  row('مغایرت (اپ / شرکت)','<i><span class="aiDot r"></span>'+esc(fa(s.unmatchedApp)+' / '+fa(s.unmatchedComp))+'</i>');
+  html+='<div class="aiSumSep"></div>';
+  row('بازهٔ تاریخ اپ',esc((s.minDate||'—')+' تا '+(s.maxDate||'—')));
+  row('ماندهٔ اکسل اپ',esc(fa(s.appMande)));
+  row('ماندهٔ اکسل شرکت (بازهٔ اپ)',esc(fa(s.compMande)));
+  row('اختلاف مانده کل',esc(fa(s.diff)),'aiSumTotal');
+  el.innerHTML=html;
+ }
+ async function doRun(){
+  if(!R){setStatus('موتور مغایرت‌گیری بارگذاری نشد؛ صفحه را دوباره باز کن.','err');return}
+  var cf=$('aiCompanyFile'),af=$('aiAppFile'),run=$('aiRunBtn');
+  if(!cf||!cf.files||!cf.files[0]){setStatus('اول فایل اکسل گردش حساب شرکت را انتخاب کن.','err');return}
+  if(!af||!af.files||!af.files[0]){setStatus('فایل اکسل خروجی اپ را انتخاب کن.','err');return}
+  var dl=$('aiDownloadBtn'),sum=$('aiSummary');
+  if(dl)dl.classList.add('hidden');
+  if(sum)sum.innerHTML='';
+  if(run)run.disabled=true;
+  setStatus('در حال خواندن فایل‌ها…','busy');
+  try{
+   var c=await R.readRows(cf.files[0]);
+   var a=await R.readRows(af.files[0]);
+   setStatus('در حال مغایرت‌گیری…','busy');
+   await new Promise(function(res){setTimeout(res,20)});
+   var result=R.build(c,a);
+   state.result=result;
+   renderSummary(result.summary);
+   setStatus('آماده شد؛ فایل مغایرت‌گیری قابل دریافت است.','ok');
+   if(dl){stampNow();dl.classList.remove('hidden')}
+  }catch(err){
+   console.error(err);
+   setStatus('خطا: '+(err&&err.message?err.message:'مشکلی پیش آمد'),'err');
+  }finally{if(run)run.disabled=false}
+ }
+ function doDownload(){
+  var result=state.result;if(!result||!R)return;
+  stampNow();
+  try{
+   var bytes=R.xlsxBytes(result.sheets);
+   var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+   var url=URL.createObjectURL(blob);
+   var a=document.createElement('a');a.href=url;a.download='مغایرت‌گیری '+R.fileStamp()+'.xlsx';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(function(){URL.revokeObjectURL(url)},8000);
+  }catch(err){console.error(err);setStatus('ساخت فایل اکسل ممکن نشد.','err')}
+ }
+ (function wire(){
+  if(!$('aiAssistantSheet'))return;
+  [['aiCompanyFile','aiCompanyName'],['aiAppFile','aiAppName']].forEach(function(p){
+   var input=$(p[0]),label=$(p[1]);
+   if(!input||!label)return;
+   input.addEventListener('change',function(){
+    var fn=input.files&&input.files[0]?input.files[0].name:'';
+    label.textContent=fn||'فایلی انتخاب نشده';
+    label.className=fn?'has':'';
+   });
+  });
+  var run=$('aiRunBtn');if(run)run.addEventListener('click',doRun);
+  var dl=$('aiDownloadBtn');if(dl)dl.addEventListener('click',doDownload);
+  var openBtn=$('aiAssistantBtn');if(openBtn)openBtn.addEventListener('click',function(){setTimeout(stampNow,60)});
+  stampNow();
+  setInterval(stampNow,30000);
+ })();
 })();
 
 boot();
