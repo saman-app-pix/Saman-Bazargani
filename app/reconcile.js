@@ -279,8 +279,11 @@ function build(cRows,aRows){
     هم تطبیق با ماندهٔ سند ممکن باشد. */
  var items=[],bySanad={},compNote={},rowGrp={};
  function pushRow(r){
+  var d0=r.descDate||r.date;
+  /* سطر شرکتِ خارج از بازهٔ اپ هرگز کاندید تطبیق نمی‌شود (در ماندهٔ ابتدای بازه لحاظ شده است) */
+  if(d0&&!inRange(d0))return;
   var amt=r.credit>0?r.credit:r.debit;
-  items.push({side:r.credit>0?'credit':'debit',amount:amt,date:r.descDate||r.date,cat:r.cat,rows:[r.row],label:r.sharh,kind:'row',sanad:r.sanad,grp:''});
+  items.push({side:r.credit>0?'credit':'debit',amount:amt,date:d0,cat:r.cat,rows:[r.row],label:r.sharh,kind:'row',sanad:r.sanad,grp:''});
  }
  comp.forEach(function(r){
   if(!r.debit&&!r.credit)return;
@@ -294,7 +297,7 @@ function build(cRows,aRows){
   rows.forEach(function(r){d+=r.debit;c+=r.credit;rs.push(r.row);if(!dt&&r.descDate)dt=r.descDate});
   if(hasD&&hasC){
    var net=c-d;
-   if(net!==0)items.push({side:net>0?'credit':'debit',amount:Math.abs(net),date:dt,cat:'purchase',rows:rs,label:'سند '+k,kind:'sanad',sanad:k,grp:'s'+k,netCredit:c,netDebit:d});
+   if(net!==0&&(!dt||inRange(dt)))items.push({side:net>0?'credit':'debit',amount:Math.abs(net),date:dt,cat:'purchase',rows:rs,label:'سند '+k,kind:'sanad',sanad:k,grp:'s'+k,netCredit:c,netDebit:d});
    /* سطرهای این سند با آیتم «نتیجهٔ سند» هم‌گروه‌اند تا در یک ترکیب دوبار شمرده نشوند */
    rs.forEach(function(rw){compNote[rw]='یک سند: بستانکار '+fmt(c)+' − بدهکار '+fmt(d);rowGrp[rw]='s'+k});
   }
@@ -522,7 +525,7 @@ function build(cRows,aRows){
  });
 
  /* سطرهای شرکتِ بی‌طرف بیرون از بازهٔ اپ */
- comp.forEach(function(r){if(compLevel[r.row]===2&&!inRange(r.descDate||r.date))compLevel[r.row]=0});
+ comp.forEach(function(r){var d0=r.descDate||r.date;if(d0&&!inRange(d0))compLevel[r.row]=0;});
 
  /* --- ماندهٔ اکسل اپ: از ماندهٔ اکسل شرکت در ابتدای بازه شروع می‌شود --- */
  var openManade=0,openDate='';
@@ -699,6 +702,6 @@ function xlsxBytes(sheets){
  return zipStore(files);
 }
 
-global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v299'};
+global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v300'};
 
 })(typeof window!=='undefined'?window:this);
