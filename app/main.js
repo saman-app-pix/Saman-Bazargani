@@ -5140,7 +5140,7 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  renderFundReport();
 })();
 
-/* ================= v296: خروجی اکسل گردش حساب — بدهکار/بستانکار/ماندهٔ واقعی + ردیف‌های اشخاص ================= */
+/* ================= v297: خروجی اکسل گردش حساب — ماندهٔ روانِ واقعی به‌ازای هر ردیف (اثر واقعی هر ردیف) ================= */
 /* ================= v287: حالت تجمیعی گردش حساب + خروجی اکسل ================= */
 (function(){
  var AGG_KEY='saman_ledger_agg_v1';
@@ -5436,8 +5436,7 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
  /* ترتیب زمانی صعودی (تاریخ تراکنش، سپس زمان ثبت). */
  function ledgerChronoSorter(a,b){var da=dateKey(a.date),db=dateKey(b.date);if(da!==db)return da<db?-1:1;return (Number(a.chronoKey)||0)-(Number(b.chronoKey)||0)}
  function ledgerDebitCredit(delta){if(delta>0.000001)return {d:Math.round(delta),c:0};if(delta<-0.000001)return {d:0,c:Math.round(-delta)};return {d:0,c:0}}
- /* ماندهٔ واقعی حساب: جمع تجمعی اثر هر تراکنش (balanceDeltaOf) به ترتیب تاریخ (سپس ترتیب ثبت).
-    برای ردیف‌های تراکنشی، ماندهٔ همان تراکنش؛ برای ردیف‌های تجمیعی، ماندهٔ پایان همان روز. */
+ /* ماندهٔ واقعی حساب: جمع تجمعی اثر هر تراکنش (balanceDeltaOf) به ترتیب تاریخ (سپس ترتیب ثبت). */
  function ledgerBuildRealBalances(){
   var list=txs.map(function(x,i){return {x:x,i:i}});
   list.sort(function(a,b){var da=dateKey(a.x&&a.x.date),db=dateKey(b.x&&b.x.date);if(da!==db)return da<db?-1:1;return a.i-b.i});
@@ -5454,13 +5453,23 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
   });
   return {total:bal,cumByIndex:cumByIndex,dates:dates};
  }
- function ledgerRealAt(real,r){
-  if(r&&r.txIndex!=null){var iv=real.cumByIndex[String(r.txIndex)];if(iv!=null)return iv}
-  var dk=dateKey(r&&r.date);if(!dk)return 0;
+ /* ماندهٔ تجمعی واقعیِ حساب تا پیش از یک تاریخ (برای شروع درست بازه‌های فیلترشده). */
+ function ledgerGlobalBefore(real,dk){
+  if(!dk)return 0;
   var arr=real.dates,best=0;
-  for(var i=0;i<arr.length;i++){if(arr[i].dk&&arr[i].dk<=dk)best=arr[i].bal;else break}
+  for(var i=0;i<arr.length;i++){if(arr[i].dk&&arr[i].dk<dk)best=arr[i].bal;else break}
   return best;
  }
+ /* ماندهٔ آغازین یک خروجی: ماندهٔ واقعیِ حساب تا پیش از نخستین ردیفِ نمایش‌داده‌شده. */
+ function ledgerOpeningOf(ordered,real){
+  var minDk='';
+  for(var i=0;i<ordered.length;i++){var it=ordered[i];if(!it||!it.match)continue;var dk=dateKey(it.date);if(dk&&(!minDk||dk<minDk))minDk=dk}
+  return ledgerGlobalBefore(real,minDk);
+ }
+ /* اعتبار کارت رانندگانِ یک تراکنش — این بخش در ردیف تجمیعی «کارت رانندگان» حساب می‌شود. */
+ function ledgerDriverCreditOf(x){var uses=Array.isArray(x&&x.driverFundUses)?x.driverFundUses:[];var s=0;for(var i=0;i<uses.length;i++){s+=Math.max(0,Number(uses[i]&&uses[i].amount)||0)}return s}
+ /* اثر واقعی یک تراکنش روی مانده، بدون بخش کارت رانندگان (تا در ردیف تجمیعی روز دوبار حساب نشود). */
+ function ledgerTxRealEff(x){var d=0;try{d=(typeof balanceDeltaOf==='function')?(balanceDeltaOf(x)||0):0}catch(_e){d=0}return d-ledgerDriverCreditOf(x)}
  /* ردیف‌های پایانی اشخاص: بدهکاران (طلب ما) در ستون بدهکار و بستانکاران در ستون بستانکار. */
  function ledgerPersonAdjustments(){
   var out=[],api=window.__samanPplApi;
@@ -5504,27 +5513,32 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
    rows.push(['تاریخ','نوع','شرح','بدهکار (ریال)','بستانکار (ریال)','مانده (ریال)','ریز / وضعیت']);
    var st=buildSettlements();
    var ordered=collectRows(f).slice().sort(ledgerChronoSorter);
+   var run=ledgerOpeningOf(ordered,real);
    ordered.forEach(function(r){
     if(!r.match)return;
-    var rr=r.row,date=r.date,tl='',ds='',det='';
+    var rr=r.row,date=r.date,tl='',ds='',det='',eff=0;
     var dc=ledgerDebitCredit(r.delta);
-    if(rr.type==='day'){var d=rr.d;tl=dayTitle(d);ds=dayOverallStatus(d);det=(d.items||[]).map(function(it){return depItemName(it)+' · '+money(depItemUsed(it))+' · '+depItemStatus(it)}).join(' | ');if(d.hasPerson)det=(det?det+' | ':'')+'واریز به حساب شخص';date=d.dateRaw||d.date}
-    else if(rr.type==='cash'){var cd=rr.d;tl='واریزی تنخواه (نقد)';ds='واریزی عمومی تنخواه';det=(cd.items||[]).map(function(it){return (it.tx.desc||'شارژ تنخواه')+' · '+money(Math.max(0,Number(it.tx.deposit)||0))}).join(' | ');date=cd.dateRaw||cd.date}
-    else if(rr.type==='w'){var xw=rr.x;var iw=st.info?st.info[String(xw.id)]:null;tl='برداشت';ds=xw.desc||'';det=iw?('مبلغ اصلی پرداخت: '+money(iw.amount)+' | تسویه‌شده: '+money(iw.settled)+' | ماندهٔ تعیین‌تکلیف‌نشده: '+money(iw.remaining)):'';date=xw.date||''}
-    else if(rr.type==='p'){var x=rr.x;tl='خرید';ds=x.desc||'';var pts=(st.map[String(x.id)]||[]).map(function(it){return (it.date?it.date+' ':'')+money(it.amount)}).join(' | ');det=pts?('تسویه از پرداخت به شخص: '+pts):'';date=x.date||''}
-    else if(rr.type==='recon'){tl='مغایرت‌گیری';ds='تا این لحظه مغایرت‌گیری انجام شده است';date=r.date||''}
-    rows.push([date,tl,ds,{n:dc.d},{n:dc.c},{n:Math.round(ledgerRealAt(real,r))||0},det]);
+    if(rr.type==='day'){var d=rr.d;tl=dayTitle(d);ds=dayOverallStatus(d);det=(d.items||[]).map(function(it){return depItemName(it)+' · '+money(depItemUsed(it))+' · '+depItemStatus(it)}).join(' | ');if(d.hasPerson)det=(det?det+' | ':'')+'واریز به حساب شخص';date=d.dateRaw||d.date;eff=Math.max(0,Number(d.usedTotal)||0)}
+    else if(rr.type==='cash'){var cd=rr.d;tl='واریزی تنخواه (نقد)';ds='واریزی عمومی تنخواه';det=(cd.items||[]).map(function(it){return (it.tx.desc||'شارژ تنخواه')+' · '+money(Math.max(0,Number(it.tx.deposit)||0))}).join(' | ');date=cd.dateRaw||cd.date;eff=Math.max(0,Number(cd.total)||0)}
+    else if(rr.type==='w'){var xw=rr.x;var iw=st.info?st.info[String(xw.id)]:null;tl='برداشت';ds=xw.desc||'';det=iw?('مبلغ اصلی پرداخت: '+money(iw.amount)+' | تسویه‌شده: '+money(iw.settled)+' | ماندهٔ تعیین‌تکلیف‌نشده: '+money(iw.remaining)):'';date=xw.date||'';eff=ledgerTxRealEff(xw)}
+    else if(rr.type==='p'){var x=rr.x;tl='خرید';ds=x.desc||'';var pts=(st.map[String(x.id)]||[]).map(function(it){return (it.date?it.date+' ':'')+money(it.amount)}).join(' | ');det=pts?('تسویه از پرداخت به شخص: '+pts):'';date=x.date||'';eff=ledgerTxRealEff(x)}
+    else if(rr.type==='recon'){tl='مغایرت‌گیری';ds='تا این لحظه مغایرت‌گیری انجام شده است';date=r.date||'';eff=0}
+    run+=eff;
+    rows.push([date,tl,ds,{n:dc.d},{n:dc.c},{n:Math.round(run)||0},det]);
    });
-   ledgerAppendPersonRows(rows,true,real.total);
+   ledgerAppendPersonRows(rows,true,run);
   }else{
    rows.push(['تاریخ','نوع','شرح','بدهکار (ریال)','بستانکار (ریال)','مانده (ریال)']);
    var ordered=collectFlatExport(f).slice().sort(ledgerChronoSorter);
+   var run=ledgerOpeningOf(ordered,real);
    ordered.forEach(function(r){
     if(!r.match)return;
     var dc=ledgerDebitCredit(r.delta);
-    rows.push([r.date||'',r.type,r.desc||'',{n:dc.d},{n:dc.c},{n:Math.round(ledgerRealAt(real,r))||0}]);
+    var eff=0;try{eff=r.x?(balanceDeltaOf(r.x)||0):0}catch(_e){eff=0}
+    run+=eff;
+    rows.push([r.date||'',r.type,r.desc||'',{n:dc.d},{n:dc.c},{n:Math.round(run)||0}]);
    });
-   ledgerAppendPersonRows(rows,false,real.total);
+   ledgerAppendPersonRows(rows,false,run);
   }
   downloadXlsx(rows,'گردش حساب '+lat(today()).replace(/[\/\-]/g,''));
  }
