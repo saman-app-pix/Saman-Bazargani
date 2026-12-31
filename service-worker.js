@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saman-bazargani-v301';
+const CACHE_NAME = 'saman-bazargani-v302';
 const APP_SHELL = [
   './',
   './index.html',
