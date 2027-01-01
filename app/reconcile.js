@@ -17,7 +17,9 @@ var MAX_GROUP  = 8;      /* بیشترین تعداد سطر در تجمیع */
 var NODE_CAP   = 12000;  /* سقف گرهٔ جست‌وجو در هر تجمیع */
 var SIGNED_DAYS= 14;     /* بازهٔ تاریخ برای تطبیق «جمع جبری» (بدهکار − بستانکار) */
 var SIGNED_MAX_APP = 3;  /* بیشترین سطر اپ در تطبیق جبری */
-var SIGNED_MAX_ITEM= 2;  /* بیشترین سطر/سند شرکت در تطبیق جبری */
+var SIGNED_MAX_ITEM= 5;  /* بیشترین سطر/سند شرکت در تطبیق جبری */
+var SIGNED_NODE_CAP= 40000; /* سقف گرهٔ جست‌وجو برای زیرمجموعه‌های ۳ تا ۵ سطری شرکت */
+var SIGNED_CAND_CAP= 40;    /* سقف تطبیق‌های ثبت‌شده برای هر زیرمجموعهٔ اپ */
 
 /* ---------- ابزارهای عددی و تاریخ ---------- */
 function toLatin(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))})}
@@ -582,6 +584,72 @@ function build(cRows,aRows){
    sgCand.push({apps:asg.idx,items:isg.idx,diff:df,gap:sp});
   }
  });
+
+ /* زیرمجموعه‌های ۳ تا ۵ سطری شرکت: جست‌وجوی هدفمند با هرس.
+    بعضی خریدهای اپ در اکسل شرکت به چند سند خرید جدا شکسته شده‌اند؛ مثلاً سه سطر
+    خرید اپ با پنج سند خرید شرکت جمع جبری یکسان دارند و با قاعدهٔ ۱ یا ۲ سطری
+    شرکت پیدا نمی‌شوند. */
+ sgAppSubs.forEach(function(asg){
+  var base=Math.abs(asg.sv)||1;
+  var tol=Math.max(TOL_AMOUNT,Math.round(base*TOL_RATIO));
+  var mn='',mx='';
+  for(var qa=0;qa<asg.dates.length;qa++){var da=asg.dates[qa];if(!da)return;if(!mn||da<mn)mn=da;if(!mx||da>mx)mx=da}
+  /* فقط آیتم‌هایی که می‌توانند در پنجرهٔ SIGNED_DAYS روزهٔ همین تطبیق جا شوند */
+  var cand=[];
+  for(var qb=0;qb<sgItems.length;qb++){
+   var jb=sgItems[qb],itb=items[jb];
+   if(!itb.date)continue;
+   if(daysBetween(itb.date,mn)>SIGNED_DAYS)continue;
+   if(daysBetween(mx,itb.date)>SIGNED_DAYS)continue;
+   cand.push(jb);
+  }
+  if(cand.length<3)return;
+  cand.sort(function(x,y){return items[x].sv-items[y].sv});
+  var nC=cand.length,pre=[0];
+  for(var qc=0;qc<nC;qc++)pre.push(pre[qc]+items[cand[qc]].sv);
+  /* کمترین/بیشترین جمع با k آیتم از بازهٔ [i..nC) */
+  function sumLo(i,k){return k<=nC-i?(pre[i+k]-pre[i]):null}
+  function sumHi(i,k){return k<=nC-i?(pre[nC]-pre[nC-k]):null}
+  var nodes=0,recs=0,pick=[],pdates=[],grpUsed={};
+  function deepRec(start,depth,sum){
+   if(nodes++>SIGNED_NODE_CAP||recs>=SIGNED_CAND_CAP)return;
+   if(depth>=3){
+    var df=Math.abs(sum-asg.sv);
+    if(df<=tol){
+     var allSanad=true;
+     for(var qd=0;qd<pick.length;qd++)if(items[pick[qd]].kind!=='sanad'){allSanad=false;break}
+     if(df<=GREEN_TOL||allSanad){
+      var sp=svSpanOf(asg.dates.concat(pdates));
+      if(sp<=SIGNED_DAYS){recs++;sgCand.push({apps:asg.idx,items:pick.slice(),diff:df,gap:sp})}
+     }
+    }
+   }
+   if(depth>=SIGNED_MAX_ITEM)return;
+   var r=SIGNED_MAX_ITEM-depth,avail=nC-start;
+   if(avail<r)r=avail;
+   if(r>0){
+    var lo=null,hi=null;
+    for(var kk=1;kk<=r;kk++){
+     var l1=sumLo(start,kk),h1=sumHi(start,kk);
+     if(l1!==null&&(lo===null||l1<lo))lo=l1;
+     if(h1!==null&&(hi===null||h1>hi))hi=h1;
+    }
+    if(hi===null)return;
+    if(sum+hi<asg.sv-tol)return;
+    if(lo!==null&&sum+lo>asg.sv+tol)return;
+   }
+   for(var k=start;k<nC;k++){
+    var jc=cand[k],itc=items[jc];
+    if(itc.grp&&grpUsed[itc.grp])continue;
+    pick.push(jc);pdates.push(itc.date);if(itc.grp)grpUsed[itc.grp]=1;
+    deepRec(k+1,depth+1,sum+itc.sv);
+    pick.pop();pdates.pop();if(itc.grp)grpUsed[itc.grp]=0;
+    if(nodes>SIGNED_NODE_CAP||recs>=SIGNED_CAND_CAP)return;
+   }
+  }
+  deepRec(0,0,0);
+ });
+
  sgCand.sort(function(x,y){
   if(x.diff!==y.diff)return x.diff-y.diff;
   if(x.apps.length!==y.apps.length)return x.apps.length-y.apps.length;
@@ -840,6 +908,6 @@ function xlsxBytes(sheets){
  return zipStore(files);
 }
 
-global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v305'};
+global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v306'};
 
 })(typeof window!=='undefined'?window:this);
