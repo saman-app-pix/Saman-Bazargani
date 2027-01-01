@@ -5323,6 +5323,18 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
    +(opened?('<div class="ledgerExpanded"><div class="details"><div class="aggDepList"><span class="aggDepListTitle">ریز واریزی‌های تنخواه این روز</span>'+items+'</div></div></div>'):'')
    +'</div>';
  }
+ /* v305: ردیف مستقل «مرجوعی» در گردش حساب کلی (پیش‌تر مرجوعی‌ها هیچ ردیفی در حالت کلی و خروجی اکسل نداشتند
+    و مبلغشان فقط داخل ماندهٔ همان روز پنهان می‌شد). */
+ function returnRowHtml(x){
+  var amt=Math.max(0,Number(x.returnAmount)||Number(x.deposit)||0);
+  var dest=x.returnDestination==='credit'?'قابل استفاده در خرید دیگر':'بازگشت به تنخواه';
+  var items=(Array.isArray(x.returnItems)?x.returnItems:[]).map(function(it){return esc(String((it&&it.name)||'کالا'))+' × '+fa((it&&it.qty)||0)+' '+esc(String((it&&it.unit)||''))}).join('، ');
+  return '<div class="ledgerEntry returnItem">'
+   +'<div class="ledgerSummary">'
+   +'<span class="ledgerSummaryTop"><span class="ledgerSummaryTitle">'+esc(x.desc||'مرجوعی')+'</span><span class="ledgerSummaryAmount green">+'+money(amt)+'</span></span>'
+   +'<span class="ledgerSummaryMeta"><span>'+esc(String(x.date||''))+'</span><span class="ledgerTypePill return">مرجوعی · '+esc(dest)+'</span>'+(items?'<span>'+items+'</span>':'')+'</span>'
+   +'</div></div>';
+ }
  function txRowHtml(x,extra,opt){
   var isDeposit=!!x.deposit,isWithdraw=!isDeposit&&isWithdrawTx(x),official=!isDeposit&&!isWithdraw&&!!x.officialInvoice;
   var total=isWithdraw?Number(x.withdraw)||0:effectivePurchaseOf(x)+(Number(x.freight)||0);
@@ -5372,7 +5384,14 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
   Object.keys(days).forEach(function(k){var d=days[k];if(!d.items.length)return;var m=dayMatches(d,f);rows.push({date:d.date,order:0,sort:0,chronoKey:-1,match:m,delta:Math.max(0,Number(d.usedTotal)||0),html:dayRowHtml(d),row:{type:'day',d:d}})});
   Object.keys(cb).forEach(function(k){var d=cb[k];if(!d.items.length)return;var m=cashboxMatches(d,f);rows.push({date:d.date,order:0,sort:-1,chronoKey:-2,match:m,delta:Math.max(0,Number(d.total)||0),html:cashboxRowHtml(d),row:{type:'cash',d:d}})});
   (Array.isArray(txs)?txs:[]).forEach(function(x,i){
-   if(!x||x.deposit)return;
+   if(!x)return;
+   if(x.isReturn){
+    var dkr=dateKey(x.date);
+    var mr=dateInRange(dkr,f)&&f.typ!=='purchase'&&f.typ!=='withdraw'&&(!f.q||ledgerSearchMatch(x,f.q))&&(!f.amount||amountMatches(x,f.amount));
+    rows.push({date:dkr,order:0,sort:-0.5,chronoKey:i,txIndex:i,match:mr,delta:Math.max(0,Number(x.returnAmount)||Number(x.deposit)||0),html:returnRowHtml(x),row:{type:'ret',x:x}});
+    return;
+   }
+   if(x.deposit)return;
    if(x.officialInvoice)return;
    var dk=dateKey(x.date),isW=isWithdrawTx(x);
    if(isW){
@@ -5538,7 +5557,7 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
     var rr=r.row,dk=null,ef=0;
     if(rr.type==='day'){dk=dateKey(rr.d.date)}
     else if(rr.type==='cash'){dk=dateKey(rr.d.date);var cs=0;(rr.d.items||[]).forEach(function(it){try{cs+=balanceDeltaOf(it.tx)||0}catch(_e){}});ef=cs}
-    else if(rr.type==='w'||rr.type==='p'){dk=dateKey(rr.x&&rr.x.date);try{ef=balanceDeltaOf(rr.x)||0}catch(_e){ef=0}}
+    else if(rr.type==='w'||rr.type==='p'||rr.type==='ret'){dk=dateKey(rr.x&&rr.x.date);try{ef=balanceDeltaOf(rr.x)||0}catch(_e){ef=0}}
     else{dk=dateKey(r.date)}
     if(dk){assigned[dk]=(assigned[dk]||0)+ef;if(!minDk||dk<minDk)minDk=dk;if(!maxDk||dk>maxDk)maxDk=dk;lastIdx[dk]=effs.length;if(rr.type==='day'&&dayIdx[dk]==null)dayIdx[dk]=effs.length}
     effs.push(ef);
@@ -5557,6 +5576,7 @@ function exportFundReportXlsx(){var evs=fundReportFiltered();if(!evs.length){ale
     else if(rr.type==='w'){var xw=rr.x;var iw=st.info?st.info[String(xw.id)]:null;tl='برداشت';ds=xw.desc||'';det=iw?('مبلغ اصلی پرداخت: '+money(iw.amount)+' | تسویه‌شده: '+money(iw.settled)+' | ماندهٔ تعیین‌تکلیف‌نشده: '+money(iw.remaining)):'';date=xw.date||''}
     else if(rr.type==='p'){var x=rr.x;tl='خرید';ds=x.desc||'';var pts=(st.map[String(x.id)]||[]).map(function(it){return (it.date?it.date+' ':'')+money(it.amount)}).join(' | ');det=pts?('تسویه از پرداخت به شخص: '+pts):'';date=x.date||''}
     else if(rr.type==='recon'){tl='مغایرت‌گیری';ds='تا این لحظه مغایرت‌گیری انجام شده است';date=r.date||''}
+    else if(rr.type==='ret'){var xr=rr.x;tl='مرجوعی';ds=xr.desc||'';det=(xr.returnDestination==='credit'?'قابل استفاده در خرید دیگر':'بازگشت به تنخواه')+(Array.isArray(xr.returnItems)&&xr.returnItems.length?(' | '+xr.returnItems.map(function(it){return String((it&&it.name)||'کالا')+' × '+fa((it&&it.qty)||0)+' '+String((it&&it.unit)||'')}).join('، ')):'');date=xr.date||''}
     run+=eff;
     rows.push([date,tl,ds,{n:dc.d},{n:dc.c},{n:Math.round(run)||0},det]);
    });

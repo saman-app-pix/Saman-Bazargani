@@ -15,6 +15,9 @@ var WINDOW_DAYS= 45;     /* بازهٔ تاریخ مجاز برای تطبیق *
 var MISSING_GAP= 25;     /* امتیاز تاریخ برای سطر بدون تاریخ */
 var MAX_GROUP  = 8;      /* بیشترین تعداد سطر در تجمیع */
 var NODE_CAP   = 12000;  /* سقف گرهٔ جست‌وجو در هر تجمیع */
+var SIGNED_DAYS= 14;     /* بازهٔ تاریخ برای تطبیق «جمع جبری» (بدهکار − بستانکار) */
+var SIGNED_MAX_APP = 3;  /* بیشترین سطر اپ در تطبیق جبری */
+var SIGNED_MAX_ITEM= 2;  /* بیشترین سطر/سند شرکت در تطبیق جبری */
 
 /* ---------- ابزارهای عددی و تاریخ ---------- */
 function toLatin(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))})}
@@ -198,11 +201,13 @@ function parseApp(rows){
   if(!kind&&!amt&&!manade)continue;
   /* جهت سطر از خود ستون‌های اکسل اپ خوانده می‌شود (نه از متن «نوع») */
   var side=(debit>0)?'debit':(credit>0?'credit':appSide(kind));
+  /* مقدار جبری سطر: بدهکار − بستانکار (برای تطبیق جمع جبری چند سطری) */
+  var svv=(ci.debit>=0||ci.credit>=0)?(debit-credit):(side==='debit'?amt:-amt);
   if(manade)hasManade=true;
   list.push({
    row:i+1,date:date,kind:kind,
    sharh:String(r[ci.sharh]==null?'':r[ci.sharh]).trim(),
-   amount:amt,side:side,debit:debit,credit:credit,manade:manade,
+   amount:amt,side:side,debit:debit,credit:credit,manade:manade,sv:svv,
    cells:r.slice(0)
   });
  }
@@ -291,7 +296,7 @@ function build(cRows,aRows){
   /* سطر شرکتِ خارج از بازهٔ اپ هرگز کاندید تطبیق نمی‌شود (در ماندهٔ ابتدای بازه لحاظ شده است) */
   if(d0&&!inRange(d0))return;
   var amt=r.credit>0?r.credit:r.debit;
-  items.push({side:r.credit>0?'credit':'debit',amount:amt,date:d0,cat:r.cat,rows:[r.row],label:r.sharh,kind:'row',sanad:r.sanad,grp:''});
+  items.push({side:r.credit>0?'credit':'debit',amount:amt,sv:(r.debit-r.credit),date:d0,cat:r.cat,rows:[r.row],label:r.sharh,kind:'row',sanad:r.sanad,grp:''});
  }
  comp.forEach(function(r){
   if(!r.debit&&!r.credit)return;
@@ -305,7 +310,7 @@ function build(cRows,aRows){
   rows.forEach(function(r){d+=r.debit;c+=r.credit;rs.push(r.row);if(!dt&&r.descDate)dt=r.descDate});
   if(hasD&&hasC){
    var net=c-d;
-   if(net!==0&&(!dt||inRange(dt)))items.push({side:net>0?'credit':'debit',amount:Math.abs(net),date:dt,cat:'purchase',rows:rs,label:'سند '+k,kind:'sanad',sanad:k,grp:'s'+k,netCredit:c,netDebit:d});
+   if(net!==0&&(!dt||inRange(dt)))items.push({side:net>0?'credit':'debit',amount:Math.abs(net),sv:(d-c),date:dt,cat:'purchase',rows:rs,label:'سند '+k,kind:'sanad',sanad:k,grp:'s'+k,netCredit:c,netDebit:d});
    /* سطرهای این سند با آیتم «نتیجهٔ سند» هم‌گروه‌اند تا در یک ترکیب دوبار شمرده نشوند */
    rs.forEach(function(rw){compNote[rw]='یک سند: بستانکار '+fmt(c)+' − بدهکار '+fmt(d);rowGrp[rw]='s'+k});
   }
@@ -327,6 +332,36 @@ function build(cRows,aRows){
  }
  function useItem(j){usedItem[j]=true;var rs=items[j].rows;for(var q=0;q<rs.length;q++)usedRow[rs[q]]=true;}
  function pairGap(d1,d2){if(!d1||!d2)return MISSING_GAP;return Math.abs(daysBetween(d1,d2));}
+
+ /* ---- ردهٔ ۰: اولویت «سند کامل» — پیش از تطبیق تک‌سطری، نتیجهٔ یک سند دوخطی
+    (بستانکار − بدهکار) با سطر اپ تطبیق داده می‌شود. این کار جلوی تطبیق شانسی
+    یک ردیفِ سند با مبلغ یک سطر دیگر را می‌گیرد. ---- */
+ var t0=[];
+ for(var k0=0;k0<nApps;k0++){
+  var a0=app[k0];
+  for(var j0=0;j0<nItems;j0++){
+   var it0=items[j0];
+   if(it0.kind!=='sanad')continue;
+   if(it0.rows.length<2)continue;
+   if(it0.side!==a0.side)continue;
+   var d0=Math.abs(it0.amount-a0.amount);
+   if(d0>GREEN_TOL)continue;
+   var g0=pairGap(it0.date,a0.date);
+   if(g0>WINDOW_DAYS)continue;
+   t0.push({i:k0,j:j0,diff:d0,gap:g0,rows:it0.rows.length,sim:textSim(a0.sharh||a0.kind,it0.label||'')});
+  }
+ }
+ t0.sort(function(x,y){
+  if(x.diff!==y.diff)return x.diff-y.diff;
+  if(x.rows!==y.rows)return x.rows-y.rows;
+  if(x.gap!==y.gap)return x.gap-y.gap;
+  return y.sim-x.sim;
+ });
+ t0.forEach(function(c){
+  if(appMatch[c.i]||!itemFree(c.j))return;
+  useItem(c.j);appMatch[c.i]={diff:c.diff,gap:c.gap};
+  matches.push({apps:[c.i],items:[c.j],diff:c.diff,gap:c.gap,kind:'1:1s'});
+ });
 
  /* ---- ردهٔ ۱: تطبیق تک‌به‌تک با اختلاف کمتر از ۲۰٬۰۰۰ ریال (سبز) ---- */
  var t1=[];
@@ -496,10 +531,76 @@ function build(cRows,aRows){
   matches.push({apps:[c.i],items:[c.j],diff:c.diff,gap:c.gap,kind:'1:1f'});
  });
 
+ /* ---- ردهٔ ۴: تطبیق «جمع جبری» (بدهکار − بستانکار) ----
+    چند سطر اپ (تا ۳ سطر، با هر جهتی) با جمع جبری چند سطر/سند شرکت (تا ۲ آیتم) مقایسه می‌شود.
+    برای پول کارت رانندگان و برداشت‌ها که در اکسل شرکت به یک سند «برداشت/واریز» تبدیل می‌شوند
+    لازم است: مثلاً ۱۱٬۳۷۶٬۲۱۳٬۷۱۵ بدهکار اپ با ۵٬۵۰۰٬۰۰۰٬۰۰۰ بستانکار اپ = ۵٬۸۷۶٬۲۱۳٬۷۱۵ شرکت. */
+ var sgApps=[],sgItems=[];
+ for(var si5=0;si5<nApps;si5++)if(!appMatch[si5])sgApps.push(si5);
+ for(var sj5=0;sj5<nItems;sj5++)if(itemFree(sj5))sgItems.push(sj5);
+ function svSpanOf(dates){var mn='',mx='';for(var q=0;q<dates.length;q++){var d=dates[q];if(!d)return 99999;if(!mn||d<mn)mn=d;if(!mx||d>mx)mx=d}return Math.abs(daysBetween(mn,mx))}
+ var sgAppSubs=[];
+ for(var x1=0;x1<sgApps.length;x1++){
+  var ga1=sgApps[x1];
+  sgAppSubs.push({idx:[ga1],sv:app[ga1].sv,dates:[app[ga1].date]});
+  for(var x2=x1+1;x2<sgApps.length;x2++){
+   var ga2=sgApps[x2];
+   if(svSpanOf([app[ga1].date,app[ga2].date])>SIGNED_DAYS)continue;
+   sgAppSubs.push({idx:[ga1,ga2],sv:app[ga1].sv+app[ga2].sv,dates:[app[ga1].date,app[ga2].date]});
+   if(SIGNED_MAX_APP<3)continue;
+   for(var x3=x2+1;x3<sgApps.length;x3++){
+    var ga3=sgApps[x3],ds3=[app[ga1].date,app[ga2].date,app[ga3].date];
+    if(svSpanOf(ds3)>SIGNED_DAYS)continue;
+    sgAppSubs.push({idx:[ga1,ga2,ga3],sv:app[ga1].sv+app[ga2].sv+app[ga3].sv,dates:ds3});
+   }
+  }
+ }
+ var sgItemSubs=[];
+ for(var y1=0;y1<sgItems.length;y1++){
+  var sj1=sgItems[y1];
+  sgItemSubs.push({idx:[sj1],sv:items[sj1].sv,dates:[items[sj1].date],sanadOnly:items[sj1].kind==='sanad'});
+  for(var y2=y1+1;y2<sgItems.length;y2++){
+   var sj2=sgItems[y2];
+   if(items[sj1].grp&&items[sj1].grp===items[sj2].grp)continue;
+   sgItemSubs.push({idx:[sj1,sj2],sv:items[sj1].sv+items[sj2].sv,dates:[items[sj1].date,items[sj2].date],sanadOnly:(items[sj1].kind==='sanad'&&items[sj2].kind==='sanad')});
+  }
+ }
+ sgItemSubs.sort(function(x,y){return x.sv-y.sv});
+ function sgLower(v){var lo=0,hi=sgItemSubs.length;while(lo<hi){var md=(lo+hi)>>1;if(sgItemSubs[md].sv<v)lo=md+1;else hi=md}return lo}
+ var sgCand=[];
+ sgAppSubs.forEach(function(asg){
+  var base=Math.abs(asg.sv)||1;
+  var tol=Math.max(TOL_AMOUNT,Math.round(base*TOL_RATIO));
+  var lo=sgLower(asg.sv-tol),hi=sgLower(asg.sv+tol+1);
+  for(var q=lo;q<hi&&q<sgItemSubs.length;q++){
+   var isg=sgItemSubs[q];
+   var df=Math.abs(isg.sv-asg.sv);
+   if(df>tol)continue;
+   if(df>GREEN_TOL&&!isg.sanadOnly)continue;   /* باند زرد فقط وقتی سمت شرکت «سند کامل» باشد */
+   var sp=svSpanOf(asg.dates.concat(isg.dates));
+   if(sp>SIGNED_DAYS)continue;
+   sgCand.push({apps:asg.idx,items:isg.idx,diff:df,gap:sp});
+  }
+ });
+ sgCand.sort(function(x,y){
+  if(x.diff!==y.diff)return x.diff-y.diff;
+  if(x.apps.length!==y.apps.length)return x.apps.length-y.apps.length;
+  if(x.items.length!==y.items.length)return x.items.length-y.items.length;
+  return x.gap-y.gap;
+ });
+ sgCand.forEach(function(c){
+  var q;
+  for(q=0;q<c.apps.length;q++)if(appMatch[c.apps[q]])return;
+  for(q=0;q<c.items.length;q++)if(!itemFree(c.items[q]))return;
+  c.apps.forEach(function(x){appMatch[x]={diff:c.diff,gap:c.gap}});
+  c.items.forEach(useItem);
+  matches.push({apps:c.apps,items:c.items,diff:c.diff,gap:c.gap,kind:'sig'});
+ });
+
  /* --- یادداشت هر تطبیق --- */
  function noteOf(m){
   var diffNote=m.diff>0?('اختلاف مبلغ '+fmt(m.diff)+' ریال'):'';
-  if(m.kind==='1:1'||m.kind==='1:1f'){
+  if(m.kind==='1:1'||m.kind==='1:1f'||m.kind==='1:1s'){
    var it=items[m.items[0]],a=app[m.apps[0]];
    var noDate=!it.date;
    var dateNote=(!noDate&&m.gap>PASS1_DAYS)?(' و اختلاف تاریخ '+fmt(m.gap)+' روز'):'';
@@ -515,6 +616,11 @@ function build(cRows,aRows){
   if(m.kind==='1C:nA'){
    var sA=0;m.apps.forEach(function(x){sA+=app[x].amount});
    return 'جمع سطرهای '+appRows.join(' و ')+' اپ ('+fmt(sA)+') ↔ '+coLbl+tail;
+  }
+  if(m.kind==='sig'){
+   var sAs=0;m.apps.forEach(function(x){sAs+=app[x].sv});
+   var sCs=0;m.items.forEach(function(j){sCs+=items[j].sv});
+   return 'جمع جبری سطرهای '+appRows.join(' و ')+' اپ ('+fmt(sAs)+') ↔ '+coLbl+' ('+fmt(sCs)+')'+(tail?tail.replace(/^؛ /,'؛ '):'');
   }
   var sC=0;m.items.forEach(function(j){sC+=items[j].amount});
   return coLbl+' ('+fmt(sC)+') ↔ سطر '+app[m.apps[0]].row+' اپ'+tail;
@@ -734,6 +840,6 @@ function xlsxBytes(sheets){
  return zipStore(files);
 }
 
-global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v300'};
+global.__samanRecon={readRows:readRows,build:build,xlsxBytes:xlsxBytes,shamsiNow:shamsiNow,fileStamp:fileStamp,daysBetween:daysBetween,version:'v305'};
 
 })(typeof window!=='undefined'?window:this);
