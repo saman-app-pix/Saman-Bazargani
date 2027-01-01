@@ -180,26 +180,33 @@ function parseApp(rows){
  var h=(rows[0]||[]).map(function(x){return String(x==null?'':x)});
  var ci={
   date:hi(h,['تاریخ']),kind:hi(h,['نوع']),sharh:hi(h,['شرح']),
-  amount:hi(h,['مبلغ']),debit:hi(h,['بدهکار']),credit:hi(h,['بستانکار'])
+  amount:hi(h,['مبلغ']),debit:hi(h,['بدهکار']),credit:hi(h,['بستانکار']),manade:hi(h,['مانده'])
  };
  if(ci.date<0)ci.date=0;
  if(ci.kind<0)ci.kind=1;
  if(ci.sharh<0)ci.sharh=2;
  if(ci.amount<0&&ci.debit<0)ci.amount=3;
- var list=[];
+ var list=[],hasManade=false;
  for(var i=1;i<rows.length;i++){
   var r=rows[i]||[];
   var kind=String(r[ci.kind]==null?'':r[ci.kind]).trim();
   var date=normDate(r[ci.date]);
-  var amt=(ci.amount>=0)?toInt(r[ci.amount]):(toInt(r[ci.debit])+toInt(r[ci.credit]));
-  if(!kind&&!amt)continue;
+  var debit=(ci.debit>=0)?toInt(r[ci.debit]):0;
+  var credit=(ci.credit>=0)?toInt(r[ci.credit]):0;
+  var manade=(ci.manade>=0)?toInt(r[ci.manade]):0;
+  var amt=(ci.amount>=0)?toInt(r[ci.amount]):(debit||credit);
+  if(!kind&&!amt&&!manade)continue;
+  /* جهت سطر از خود ستون‌های اکسل اپ خوانده می‌شود (نه از متن «نوع») */
+  var side=(debit>0)?'debit':(credit>0?'credit':appSide(kind));
+  if(manade)hasManade=true;
   list.push({
    row:i+1,date:date,kind:kind,
    sharh:String(r[ci.sharh]==null?'':r[ci.sharh]).trim(),
-   amount:amt,side:appSide(kind)
+   amount:amt,side:side,debit:debit,credit:credit,manade:manade,
+   cells:r.slice(0)
   });
  }
- return {list:list,cols:ci};
+ return {list:list,cols:ci,hasManade:hasManade,header:h};
 }
 
 /* ---------- شباهت متنی (پشتیبان امتیازدهی) ---------- */
@@ -266,7 +273,8 @@ function bestSubset(pool,target,tol,maxGroup){
 function build(cRows,aRows){
  var pc=parseCompany(cRows);
  var comp=pc.list;
- var app=parseApp(aRows).list;
+ var pcApp=parseApp(aRows);
+ var app=pcApp.list;
 
  /* بازهٔ تاریخ اپ (برای تشخیص سطرهای درون/بیرون بازه در تطبیق) */
  var appDates=app.map(function(a){return a.date}).filter(Boolean).sort();
@@ -537,12 +545,22 @@ function build(cRows,aRows){
  var aOrder=app.map(function(a,i){return i});
  aOrder.sort(function(x,y){var dx=app[x].date||'',dy=app[y].date||'';if(dx!==dy)return dx<dy?-1:1;return appDesc?y-x:x-y});
  var run=openManade;
- aOrder.forEach(function(i){var a=app[i];run+=(a.side==='debit'?a.amount:-a.amount);a.mande=run});
- var appClose=run;
+ aOrder.forEach(function(i){var a=app[i];run+=(a.side==='debit'?a.amount:-a.amount);a.mandeCalc=run});
+ /* ماندهٔ پایانی اکسل اپ: از خود فایل اپ خوانده می‌شود = ماندهٔ واقعی اپ + ماندهٔ اشخاص
+    (آخرین سطری که ستون «مانده» دارد؛ یعنی همان سطر پایانی «بدهی اشخاص») */
+ var appClose=run,appCloseDate='';
+ if(pcApp.hasManade){
+  for(var qi=app.length-1;qi>=0;qi--){
+   var aq=app[qi];
+   if(!aq.manade)continue;
+   appClose=aq.manade;appCloseDate=aq.date||'';break;
+  }
+ }
 
- /* --- جمع‌ها --- */
+ /* --- جمع‌ها (از خود ستون‌های اکسل؛ در نبود ستون، از جهت سطر) --- */
  var appDebit=0,appCredit=0;
- app.forEach(function(a){if(a.side==='debit')appDebit+=a.amount;else appCredit+=a.amount});
+ app.forEach(function(a){appDebit+=a.debit||0;appCredit+=a.credit||0});
+ if(!appDebit&&!appCredit)app.forEach(function(a){if(a.side==='debit')appDebit+=a.amount;else appCredit+=a.amount});
  var compDebit=0,compCredit=0;
  comp.forEach(function(r){if(!inRange(r.descDate||r.date))return;if(r.debit)compDebit+=r.debit;if(r.credit)compCredit+=r.credit});
  var compClose=openManade+(compDebit-compCredit),compCloseDate='';
@@ -558,13 +576,27 @@ function build(cRows,aRows){
   s1s.push(lvl);
  });
 
- /* --- برگهٔ ۲: اکسل اپ --- */
- var s2=[['تاریخ','نوع','شرح','بدهکار','بستانکار','مانده','وضعیت تطبیق','یادداشت تطبیق']],s2s=[5];
+ /* --- برگهٔ ۲: اکسل اپ — عیناً کپی خود اکسل اپ (+ دو ستون وضعیت تطبیق) --- */
+ var appHead=(aRows[0]||[]).map(function(x){return String(x==null?'':x)});
+ var nAppCols=appHead.length;
+ if(!nAppCols||!appHead.join('').replace(/\s/g,'')){appHead=['تاریخ','نوع','شرح','بدهکار (ریال)','بستانکار (ریال)','مانده (ریال)','ریز / وضعیت'];nAppCols=appHead.length;}
+ function cellOut(v){
+  var sv=String(v==null?'':v);
+  if(/^-?\d+$/.test(sv))return {n:Number(sv)};
+  return sv;
+ }
+ var s2=[appHead.concat(['وضعیت تطبیق','یادداشت تطبیق'])],s2s=[5];
  app.forEach(function(a,i){
   var lvl=(appLevel[i]==null)?2:appLevel[i];
-  s2.push([a.date||'',a.kind||'',a.sharh||'',a.side==='debit'?{n:a.amount}:'',a.side==='credit'?{n:a.amount}:'',{n:a.mande||0},lvl===1?'یکسان':lvl===3?'تقریبی':'مغایرت',appNote[i]||'']);
-  s2s.push(lvl);
+  var cells=[];
+  for(var cq=0;cq<nAppCols;cq++)cells.push(cellOut(a.cells?a.cells[cq]:''));
+  cells.push(lvl===1?'یکسان':lvl===3?'تقریبی':'مغایرت');
+  cells.push(appNote[i]||'');
+  s2.push(cells);s2s.push(lvl);
  });
+ var appW0=[12,24,52,20,20,20,52],w2=[];
+ for(var wq=0;wq<nAppCols;wq++)w2.push(appW0[wq]||20);
+ w2.push(14);w2.push(46);
 
  /* --- برگهٔ ۳: مغایرت‌ها --- */
  var s3=[['ردیف','منبع','شماره سطر اکسل','شرح','مبلغ','وضعیت']],s3s=[5],k=0;
@@ -607,7 +639,7 @@ function build(cRows,aRows){
  return {
   sheets:[
    {name:'اکسل شرکت',rows:s1,rowStyle:s1s,widths:[12,11,52,20,20,20,14,46]},
-   {name:'اکسل اپ',rows:s2,rowStyle:s2s,widths:[12,24,52,20,20,20,14,46]},
+   {name:'اکسل اپ',rows:s2,rowStyle:s2s,widths:w2},
    {name:'مغایرت‌ها',rows:s3,rowStyle:s3s,widths:[6,12,16,50,20,40]}
   ],
   summary:{
